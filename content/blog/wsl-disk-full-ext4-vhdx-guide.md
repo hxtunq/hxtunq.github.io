@@ -8,7 +8,8 @@ abstract: "Explaining why your storage drive suddenly runs out of disk space whe
 author: "Xuan Tung Hoang"
 language: "English"
 status: "Published"
-tags: ["WSL", "Windows", "Troubleshooting"]
+toc: false
+tags: ["WSL"]
 ---
 
 I use WSL on Windows for my bioinformatics work. Recently, I ran into a frustrating issue where my storage drive suddenly ran out of space, dropping from over 100 GB free down to just 8 GB. This made no sense at the time because I had not downloaded any new datasets, installed new tools, or run any heavy pipelines.

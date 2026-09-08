@@ -271,3 +271,44 @@ pre, code {
 .animate-marquee:active {
   animation-play-state: paused;
 }
+/* Optional notebook palette; the original Light theme stays unchanged. */
+.forest {
+  color-scheme: light;
+  --color-brand-primary: #173c35;
+  --color-brand-secondary: #536760;
+  --color-brand-accent: #266a55;
+  --color-brand-accent-ink: #ffffff;
+  --color-brand-bg: #f6f8f3;
+  --color-brand-surface-low: #e8efe7;
+  --color-brand-surface-lowest: #f9fbf7;
+  --color-brand-surface-high: #dce8dd;
+  --color-brand-surface-highest: #c9d8cd;
+  --color-brand-on-surface: #223b34;
+  --color-brand-on-surface-variant: #52605a;
+  --color-brand-nav: #e8efe7;
+  --color-brand-nav-border: #c9d8cd;
+  --heatmap-empty: #e3ebe2;
+  --heatmap-empty-border: #d2dfd3;
+  --heatmap-l1: #b8d8bc;
+  --heatmap-l1-border: #9dc9a4;
+  --heatmap-l2: #78b78a;
+  --heatmap-l2-border: #62a876;
+  --heatmap-l3: #3d8b68;
+  --heatmap-l3-border: #30795a;
+  --heatmap-l4: #1f614c;
+  --heatmap-l4-border: #174d3d;
+}
+
+/* Forest gives content cards and prose surfaces the same green-tinted paper. */
+.forest .prose blockquote,
+.forest blockquote {
+  border-color: var(--color-brand-accent);
+}
+.forest .activity-tooltip {
+  background: var(--color-brand-primary);
+  color: #f4f8f2;
+  border-color: var(--heatmap-l3-border);
+}
+.forest .activity-tooltip-count {
+  color: var(--heatmap-l1);
+}

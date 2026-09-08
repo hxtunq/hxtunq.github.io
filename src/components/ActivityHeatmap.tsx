@@ -369,7 +369,7 @@ export default function ActivityHeatmap({
             top: `${hoveredDay.y - 8}px`,
             transform: "translate(-50%, -100%)",
           }}
-          className="z-50 pointer-events-none bg-[#24292f] text-white dark:bg-[#6e7681] dark:text-[#0d1117] p-2.5 rounded shadow-xl text-xs max-w-xs whitespace-normal border border-slate-700/50 animate-fade-in"
+          className="activity-tooltip z-50 pointer-events-none bg-[#24292f] text-white dark:bg-[#6e7681] dark:text-[#0d1117] p-2.5 rounded shadow-xl text-xs max-w-xs whitespace-normal border border-slate-700/50 animate-fade-in"
         >
           <div className="font-mono text-[10px] font-bold border-b border-white/20 pb-1 mb-1.5 opacity-90">
             {hoveredDay.formattedDate}
@@ -378,7 +378,7 @@ export default function ActivityHeatmap({
             <span className="font-sans text-[11px] opacity-80">No contributions on this date</span>
           ) : (
             <div className="space-y-1">
-              <span className="font-mono text-[10px] font-bold text-emerald-300 block mb-1">
+              <span className="activity-tooltip-count font-mono text-[10px] font-bold text-emerald-300 block mb-1">
                 {hoveredDay.items.length} contribution{hoveredDay.items.length === 1 ? "" : "s"}:
               </span>
               {hoveredDay.items.map((it, i) => (

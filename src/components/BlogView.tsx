@@ -19,7 +19,8 @@ import {
   SlidersHorizontal,
   ChevronDown,
   ChevronUp,
-  X
+  X,
+  List
 } from "lucide-react";
 import { blogPosts } from "../lib/blog-loader";
 import { slugify, parseMarkdown, renderInlineStyles, RenderMarkdown } from "../lib/markdown";
@@ -53,6 +54,7 @@ export default function BlogView({
   const [activeLanguage, setActiveLanguage] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [showFilters, setShowFilters] = useState(false);
+  const [showTOC, setShowTOC] = useState(false);
 
   const activeFiltersCount = useMemo(() => {
     let count = 0;
@@ -62,15 +64,18 @@ export default function BlogView({
     return count;
   }, [activeCategory, activeTag, activeLanguage]);
 
-  // Dynamic TOC items based on Markdown content headings (H2)
+  // Dynamic TOC items based on Markdown content headings (H2 & H3)
+  // Can be enabled/disabled per post via frontmatter `toc: true` / `toc: false`
   const tocItems = useMemo(() => {
     if (!selectedPost || !selectedPost.contentMarkdown) return [];
+    if (selectedPost.toc === false) return [];
     const blocks = parseMarkdown(selectedPost.contentMarkdown);
     return blocks
-      .filter((b) => b.type === "heading" && b.level === 2)
+      .filter((b) => b.type === "heading" && (b.level === 2 || b.level === 3))
       .map((b) => ({
         id: slugify(b.text || ""),
         title: b.text || "",
+        level: b.level || 2,
       }));
   }, [selectedPost]);
 
@@ -87,9 +92,15 @@ export default function BlogView({
     }
   };
 
-  // Auto-scroll to top when active post shifts
+  // Auto-scroll to top and auto open/hide TOC when active post shifts
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
+    // If post explicitly specifies `toc: true`, auto open TOC sidebar; otherwise keep closed
+    if (selectedPost?.toc === true && tocItems.length > 0) {
+      setShowTOC(true);
+    } else {
+      setShowTOC(false);
+    }
     if (tocItems.length > 0) {
       setActiveTOCSection(tocItems[0].id);
     }
@@ -564,74 +575,161 @@ export default function BlogView({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="max-w-container-max mx-auto px-4 md:px-6 py-12"
+            className="max-w-container-max mx-auto px-4 md:px-6 pt-12 md:pt-14 pb-16 relative"
           >
-            <div className="flex flex-col md:flex-row gap-12 relative">
-              {/* BOOKDOWN-STYLE NAVIGATION DRAWER ON DESKTOP (Width: 280px) */}
-              <aside className="hidden md:flex flex-col bg-brand-surface-low/40 border border-brand-surface-highest w-full md:w-[280px] shrink-0 p-6 md:sticky md:top-24 h-fit max-h-[70vh] rounded-[0.25rem] gap-6 overflow-y-auto scrollbar-subtle">
-                <div className="space-y-6">
-                  {/* Table of Contents Header */}
-                  <div className="mb-6 border-b border-brand-surface-highest pb-2">
-                    <h2 className="font-sans text-[11px] font-bold text-brand-secondary tracking-widest uppercase">
-                      Table of Contents
-                    </h2>
-                  </div>
+            {/* Desktop TOC Toggle Button: Shown when TOC is closed, placed at far-left aligned with metadata row */}
+            {tocItems.length > 0 && !showTOC && (
+              <div className="hidden md:block absolute left-4 md:left-6 top-12 md:top-14 pt-0.5 z-20">
+                <button
+                  onClick={() => setShowTOC(true)}
+                  className="inline-flex items-center justify-center p-2 rounded-[0.25rem] text-xs font-sans font-medium transition-all border border-brand-surface-highest bg-brand-surface-low/80 hover:bg-brand-surface-lowest text-brand-on-surface hover:text-brand-primary shadow-xs cursor-pointer"
+                  title="Table of Contents"
+                  aria-label="Table of Contents"
+                >
+                  <List className="w-4 h-4" />
+                </button>
+              </div>
+            )}
 
-                  {/* Interactive Table of Contents */}
-                  {tocItems.length > 0 && (
-                    <nav className="flex flex-col gap-1 w-full">
-                      {tocItems.map((item) => (
-                        <button
-                          key={item.id}
-                          onClick={() => scrollToSection(item.id)}
-                          className={`flex items-center gap-3 text-left w-full px-3 py-2 text-xs font-sans font-medium transition-all cursor-pointer ${activeTOCSection === item.id
-                            ? "bg-brand-surface-lowest text-brand-primary font-bold border-l-2 border-brand-primary"
-                            : "text-brand-on-surface-variant hover:bg-brand-surface-lowest/50"
-                            }`}
-                        >
-                          <span>{item.title}</span>
-                        </button>
-                      ))}
-                    </nav>
-                  )}
-                </div>
-
-                {/* Sidebar bottom action */}
-                <div className="pt-6 border-t border-brand-surface-highest">
-                  <button
-                    onClick={() => navigate("/blog")}
-                    className="w-full font-sans text-[10px] text-brand-on-surface-variant hover:text-brand-primary flex items-center justify-center gap-1.5 transition-colors py-1.5 cursor-pointer"
+            <div className={`flex flex-col md:flex-row gap-8 lg:gap-12 relative ${!showTOC ? "justify-center" : ""}`}>
+              {/* Desktop TOC Sidebar Panel: When open, sits in flow (280px) and pushes the article to the right */}
+              <AnimatePresence>
+                {showTOC && tocItems.length > 0 && (
+                  <motion.aside
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.2, ease: "easeOut" }}
+                    className="hidden md:flex flex-col bg-brand-surface-low/40 border border-brand-surface-highest w-full md:w-[280px] shrink-0 p-6 md:sticky md:top-24 h-fit max-h-[70vh] rounded-[0.25rem] gap-6 overflow-y-auto scrollbar-subtle"
                   >
-                    <ArrowLeft className="w-3 h-3" />
-                    <span>Back to Blog Directory</span>
-                  </button>
-                </div>
-              </aside>
+                    <div className="space-y-6">
+                      {/* Table of Contents Header with Hide button */}
+                      <div className="flex items-center justify-between border-b border-brand-surface-highest pb-2">
+                        <div className="flex items-center gap-2">
+                          <List className="w-3.5 h-3.5 text-brand-primary" />
+                          <h2 className="font-sans text-[11px] font-bold text-brand-secondary tracking-widest uppercase">
+                            Table of Contents
+                          </h2>
+                        </div>
+                        <button
+                          onClick={() => setShowTOC(false)}
+                          title="Hide Table of Contents"
+                          className="p-1 text-brand-on-surface-variant hover:text-brand-primary transition-colors rounded hover:bg-brand-surface-lowest cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      {/* Interactive Table of Contents */}
+                      <nav className="flex flex-col gap-1 w-full">
+                        {tocItems.map((item) => (
+                          <button
+                            key={item.id}
+                            onClick={() => scrollToSection(item.id)}
+                            className={`flex items-center gap-3 text-left w-full px-2.5 py-1.5 text-xs font-sans font-medium transition-all cursor-pointer rounded-[0.2rem] ${
+                              activeTOCSection === item.id
+                                ? "bg-brand-surface-lowest text-brand-primary font-bold border-l-2 border-brand-primary"
+                                : "text-brand-on-surface-variant hover:bg-brand-surface-lowest/50"
+                            }`}
+                          >
+                            <span>{item.title}</span>
+                          </button>
+                        ))}
+                      </nav>
+                    </div>
+
+                    {/* Sidebar bottom action */}
+                    <div className="pt-6 border-t border-brand-surface-highest">
+                      <button
+                        onClick={() => navigate("/blog")}
+                        className="w-full font-sans text-[10px] text-brand-on-surface-variant hover:text-brand-primary flex items-center justify-center gap-1.5 transition-colors py-1 cursor-pointer"
+                      >
+                        <ArrowLeft className="w-3 h-3" />
+                        <span>Back to Blog Directory</span>
+                      </button>
+                    </div>
+                  </motion.aside>
+                )}
+              </AnimatePresence>
 
               {/* MAIN ARTICLE READING CANVAS */}
-              <div className="flex-1 max-w-reading-width min-w-0">
+              <div className={`flex-1 max-w-reading-width min-w-0 ${!showTOC ? "mx-auto" : ""}`}>
                 <article className="w-full">
-                  {/* Top Return navigation link on mobile */}
-                  <div className="md:hidden mb-6">
-                    <button
-                      onClick={() => navigate("/blog")}
-                      className="flex items-center gap-1.5 font-sans font-bold text-xs tracking-wider uppercase text-brand-secondary hover:text-brand-primary"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" />
-                      <span>Return to Blog</span>
-                    </button>
-                  </div>
+                  {/* Mobile toggle button (when on phone screens) */}
+                  {tocItems.length > 0 && (
+                    <div className="md:hidden mb-4 flex items-center justify-between">
+                      <button
+                        onClick={() => setShowTOC((prev) => !prev)}
+                        className={`inline-flex items-center justify-center p-2 rounded-[0.25rem] text-xs font-sans font-medium transition-all border cursor-pointer ${
+                          showTOC
+                            ? "border-brand-primary bg-brand-primary text-brand-surface-lowest shadow-xs"
+                            : "border-brand-surface-highest bg-brand-surface-low/80 hover:bg-brand-surface-lowest text-brand-on-surface hover:text-brand-primary shadow-xs"
+                        }`}
+                        title={showTOC ? "Hide Table of Contents" : "Show Table of Contents"}
+                        aria-label="Table of Contents"
+                      >
+                        <List className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Mobile Collapsible TOC Drawer */}
+                  <AnimatePresence>
+                    {showTOC && tocItems.length > 0 && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="md:hidden mb-6 p-4 bg-brand-surface-low/60 border border-brand-surface-highest rounded-[0.25rem] overflow-hidden"
+                      >
+                        <div className="flex items-center justify-between mb-3 border-b border-brand-surface-highest pb-2">
+                          <div className="flex items-center gap-2">
+                            <List className="w-3.5 h-3.5 text-brand-primary" />
+                            <span className="font-sans text-[11px] font-bold text-brand-secondary tracking-widest uppercase">
+                              Table of Contents
+                            </span>
+                          </div>
+                          <button
+                            onClick={() => setShowTOC(false)}
+                            className="p-1 text-brand-on-surface-variant hover:text-brand-primary cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                        <nav className="flex flex-col gap-1">
+                          {tocItems.map((item) => (
+                            <button
+                              key={item.id}
+                              onClick={() => {
+                                scrollToSection(item.id);
+                                setShowTOC(false);
+                              }}
+                              className={`flex items-center gap-2 text-left w-full px-2.5 py-1.5 text-xs font-sans transition-all rounded-[0.2rem] ${
+                                activeTOCSection === item.id
+                                  ? "bg-brand-surface-lowest text-brand-primary font-bold border-l-2 border-brand-primary"
+                                  : "text-brand-on-surface-variant hover:bg-brand-surface-lowest/50"
+                              }`}
+                            >
+                              <span>{item.title}</span>
+                            </button>
+                          ))}
+                        </nav>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
 
                   {/* ARTICLE HEADER CONTAINER */}
                   <header className="mb-6">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-brand-on-surface-variant/70 mb-6 tracking-wider">
+                    <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-brand-on-surface-variant/70 mb-6 tracking-wider">
+                      {/* Left: Category • Date */}
                       <div className="flex items-center gap-2">
                         <span className="font-sans font-bold text-brand-secondary uppercase">{selectedPost.category}</span>
                         <span>•</span>
                         <span>{selectedPost.date}</span>
                       </div>
 
-                      {/* Top-Right Borderless Clean Tags (Matching Card Style) */}
+                      {/* Right: Tags */}
                       {selectedPost.tags && selectedPost.tags.length > 0 && (
                         <div className="flex flex-wrap items-center gap-2">
                           {selectedPost.tags.map((tag) => (
@@ -698,3 +796,4 @@ export default function BlogView({
     </div>
   );
 }
+

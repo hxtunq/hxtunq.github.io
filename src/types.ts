@@ -37,6 +37,7 @@ export interface BlogPost {
   quoteAuthor?: string;
   language?: string;
   author?: string;
+  toc?: boolean;
 }
 
 export interface BookChapter {

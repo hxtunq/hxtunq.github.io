@@ -128,11 +128,11 @@ export default function HomeView(_props: HomeViewProps) {
             </div>
 
             {/* Desktop: standard flex-wrap grid */}
-            <div className="hidden sm:flex flex-wrap items-center gap-1.5 mb-2.5">
+            <div className="hidden sm:flex flex-wrap items-center gap-1.5 mb-2.5 w-full">
               {siteTags.map((tag) => (
                 <span
                   key={tag}
-                  className="font-mono text-[11px] px-2.5 py-1 rounded-[0.25rem] bg-brand-surface-high border border-brand-surface-highest text-brand-secondary font-medium"
+                  className="grow text-center font-mono text-[11px] px-2.5 py-1 rounded-[0.25rem] bg-brand-surface-high border border-brand-surface-highest text-brand-secondary font-medium"
                 >
                   {tag}
                 </span>

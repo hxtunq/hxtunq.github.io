@@ -20,7 +20,8 @@ import {
   Flower2,
   Monitor,
   Settings,
-  Palette
+  Palette,
+  Leaf
 } from "lucide-react";
 import NavSky from "./NavSky";
 import { ThemePreference, ResolvedTheme } from "../lib/theme";
@@ -76,6 +77,7 @@ export default function Navbar({
 
   const themeButtons: { key: ThemePreference; label: string; Icon: React.ComponentType<{ className?: string }> }[] = [
     { key: "light", label: "Light", Icon: Sun },
+    { key: "forest", label: "Forest", Icon: Leaf },
     { key: "orange", label: "Orange", Icon: Sparkles },
     { key: "sakura", label: "Sakura", Icon: Flower2 },
     { key: "dark", label: "Dark", Icon: Moon },
@@ -152,13 +154,13 @@ export default function Navbar({
                       <Palette className="w-3.5 h-3.5" />
                       <span>Theme</span>
                     </div>
-                    <div className="grid grid-cols-5 gap-1 p-1 bg-brand-surface-low rounded-xl border border-brand-surface-highest/80">
+                    <div className="grid grid-cols-3 gap-1 p-1 bg-brand-surface-low rounded-xl border border-brand-surface-highest/80">
                       {themeButtons.map(({ key, label, Icon }) => {
                         const isSelected = themePreference === key;
                         return (
                           <button
                             key={key}
-                            onClick={() => onSetTheme(key)}
+                            onClick={() => onSetTheme(key)} aria-pressed={isSelected}
                             className={`flex flex-col items-center justify-center gap-1 py-1.5 px-0.5 rounded-lg text-xs font-sans transition-all duration-150 cursor-pointer ${
                               isSelected
                                 ? "bg-brand-surface-lowest text-brand-primary shadow-xs font-bold ring-1 ring-brand-surface-highest"
@@ -280,13 +282,13 @@ export default function Navbar({
                       <Palette className="w-3 h-3" />
                       <span>Theme</span>
                     </div>
-                    <div className="grid grid-cols-5 gap-1 p-1 bg-brand-surface-high/60 rounded-xl border border-brand-surface-highest">
+                    <div className="grid grid-cols-3 gap-1 p-1 bg-brand-surface-high/60 rounded-xl border border-brand-surface-highest">
                       {themeButtons.map(({ key, label, Icon }) => {
                         const isSelected = themePreference === key;
                         return (
                           <button
                             key={key}
-                            onClick={() => onSetTheme(key)}
+                            onClick={() => onSetTheme(key)} aria-pressed={isSelected}
                             className={`flex flex-col items-center justify-center gap-1 py-1.5 px-0.5 rounded-lg text-xs font-sans transition-all duration-150 cursor-pointer ${
                               isSelected
                                 ? "bg-brand-surface-lowest text-brand-primary shadow-xs font-bold"
@@ -323,3 +325,4 @@ export default function Navbar({
     </nav>
   );
 }
+

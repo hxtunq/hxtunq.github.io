@@ -95,7 +95,13 @@ function parseFrontmatter(raw: string): { meta: Record<string, unknown>; body: s
 
     // Unquoted values: strip inline comments
     value = value.replace(/\s+#.*$/, "").trim();
-    meta[key] = value;
+    if (value.toLowerCase() === "true") {
+      meta[key] = true;
+    } else if (value.toLowerCase() === "false") {
+      meta[key] = false;
+    } else {
+      meta[key] = value;
+    }
   }
 
   // Flush remaining multi-line value
@@ -110,7 +116,7 @@ function parseFrontmatter(raw: string): { meta: Record<string, unknown>; body: s
  * Reconstructs the YAML header display string from frontmatter metadata.
  */
 function buildYamlHeader(meta: Record<string, unknown>): string {
-  const displayKeys = ["title", "date", "author", "tags", "status", "language"];
+  const displayKeys = ["title", "date", "author", "tags", "status", "language", "toc"];
   const lines = ["---"];
 
   for (const key of displayKeys) {
@@ -187,6 +193,7 @@ for (const [filePath, raw] of Object.entries(markdownModules)) {
     detailedCodeBlock: (meta.detailedCodeBlock as string) || undefined,
     language: (meta.language as string) || (meta.lang as string) || "English",
     author: (meta.author as string) || undefined,
+    toc: typeof meta.toc === "boolean" ? meta.toc : meta.toc === "true" ? true : meta.toc === "false" ? false : undefined,
   };
 
   posts.push(post);

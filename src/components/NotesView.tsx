@@ -379,11 +379,11 @@ export default function NotesView() {
         <div className="pb-3.5 text-[11px] font-sans text-brand-secondary/60">
           <div className="flex items-center justify-center gap-3 flex-wrap">
             <div>
-              <span className="font-bold text-brand-primary">{notesPosts.length}</span> {notesPosts.length === 1 ? "post" : "posts"} <span className="text-green-600 font-semibold">({getYearlyPercentageChange()} vs {new Date().getFullYear() - 1})</span>
+              <span className="font-bold text-brand-primary">{notesPosts.length}</span> {notesPosts.length === 1 ? "post" : "posts"} <span className="text-emerald-600 dark:text-emerald-400 font-semibold">({getYearlyPercentageChange()} vs {new Date().getFullYear() - 1})</span>
             </div>
             <span className="text-brand-surface-highest" aria-hidden="true">•</span>
             <div>
-              <span className="font-bold text-brand-primary">{calculatePapersCount()}</span> {calculatePapersCount() === 1 ? "paper" : "papers"} mentioned <span className="text-green-600 font-semibold">({getPapersYearlyPercentageChange()} vs {new Date().getFullYear() - 1})</span>
+              <span className="font-bold text-brand-primary">{calculatePapersCount()}</span> {calculatePapersCount() === 1 ? "paper" : "papers"} mentioned <span className="text-emerald-600 dark:text-emerald-400 font-semibold">({getPapersYearlyPercentageChange()} vs {new Date().getFullYear() - 1})</span>
             </div>
             <span className="text-brand-surface-highest hidden sm:inline" aria-hidden="true">•</span>
             <div className="hidden sm:block">
@@ -470,8 +470,8 @@ export default function NotesView() {
                             >
                               {copiedId === post.id ? (
                                 <>
-                                  <Check className="w-3.5 h-3.5 text-green-500 shrink-0" />
-                                  <span className="text-green-600 font-medium">Copied!</span>
+                                  <Check className="w-3.5 h-3.5 text-brand-accent shrink-0" />
+                                  <span className="text-brand-accent font-medium">Copied!</span>
                                 </>
                               ) : (
                                 <>

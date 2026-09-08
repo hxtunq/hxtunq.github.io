@@ -5,8 +5,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 
-export type ThemePreference = "light" | "orange" | "dark" | "sakura" | "system";
-export type ResolvedTheme = "light" | "orange" | "dark" | "sakura";
+export type ThemePreference = "light" | "orange" | "dark" | "sakura" | "forest" | "system";
+export type ResolvedTheme = "light" | "orange" | "dark" | "sakura" | "forest";
 
 export function getSystemTheme(): ResolvedTheme {
   if (typeof window === "undefined" || !window.matchMedia) return "light";
@@ -17,7 +17,7 @@ export function getInitialPreference(): ThemePreference {
   if (typeof window === "undefined") return "system";
   try {
     const saved = localStorage.getItem("theme") as string | null;
-    if (saved === "light" || saved === "orange" || saved === "dark" || saved === "sakura" || saved === "system") {
+    if (saved === "light" || saved === "orange" || saved === "dark" || saved === "sakura" || saved === "forest" || saved === "system") {
       return saved as ThemePreference;
     }
     if (saved === "claude") {
@@ -32,8 +32,10 @@ export function getInitialPreference(): ThemePreference {
 export function applyThemeClass(resolved: ResolvedTheme) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
-  root.classList.remove("dark", "orange", "claude", "sakura");
-  if (resolved === "orange") {
+  root.classList.remove("dark", "orange", "claude", "sakura", "forest");
+  if (resolved === "forest") {
+    root.classList.add("forest");
+  } else if (resolved === "orange") {
     root.classList.add("orange");
   } else if (resolved === "sakura") {
     root.classList.add("sakura");
@@ -79,7 +81,8 @@ export function useTheme() {
     setPreferenceState((prev) => {
       let next: ThemePreference = "light";
       if (prev === "system") next = "light";
-      else if (prev === "light") next = "orange";
+      else if (prev === "light") next = "forest";
+      else if (prev === "forest") next = "orange";
       else if (prev === "orange") next = "sakura";
       else if (prev === "sakura") next = "dark";
       else if (prev === "dark") next = "system";

@@ -8,20 +8,21 @@ abstract: ""
 author: "Xuan Tung Hoang"
 language: "Tiếng Việt"
 status: "Published"
-tags: ["Bash", "Bioinformatics"]
+toc: false
+tags: ["Bioinformatics", "Bash"]
 ---
 
 Trong phân tích dữ liệu giải trình tự thế hệ mới, một trong những bài toán phổ biến là so sánh các biến thể di truyền giữa nhiều mẫu khác nhau. Chẳng hạn, bạn có 5 file kết quả gọi biến thể từ 5 mẫu bệnh nhân và muốn biết nhanh rằng là liệu "Có bao nhiêu đột biến điểm (SNP) xuất hiện ở ít nhất 2 mẫu?".
 
 Thay vì phải viết code Python/R dài hoặc mở từng file để kiểm chứng lại bằng tay một cách thủ công, ta có thể giải quyết bài toán này chỉ với một chuỗi lệnh Bash dùng các đường ống (`|`).
 
-## 1. Cú pháp hoàn chỉnh
+### 1. Cú pháp hoàn chỉnh
 
 ```bash
 cat *.vcf | grep -v '^#' | awk '{print $1 "\t" $2 "\t" $5}' | sort | uniq -d | wc -l
 ```
 
-## 2. Cấu trúc của một file VCF
+### 2. Cấu trúc của một file VCF
 
 Trước tiên, hãy cùng nhìn nhanh cấu trúc của file **.vcf** - định dạng tiêu chuẩn lưu trữ các đột biến di truyền:
 
@@ -35,8 +36,8 @@ chr2     20912    .    T     G     99     PASS     DP=120
 ```
 
 Có thể thấy rằng, file VCF luôn gồm 2 phần:
-1. **Header (các dòng bắt đầu bằng `#`):** Chứa thông tin cấu hình, phiên bản và tên các cột dữ liệu.
-2. **Phần dữ liệu chính:** Mỗi dòng đại diện cho một biến thể với 8 cột thông tin chuẩn:
+1. Header (các dòng bắt đầu bằng `#`): Chứa thông tin cấu hình, phiên bản và tên các cột dữ liệu.
+2. Phần dữ liệu chính: Mỗi dòng đại diện cho một biến thể với 8 cột thông tin chuẩn:
 
 | Cột | Tên trường | Mô tả | Ví dụ |
 | :--- | :--- | :--- | :--- |
@@ -49,7 +50,7 @@ Có thể thấy rằng, file VCF luôn gồm 2 phần:
 | `$7` | FILTER | Trạng thái lọc chất lượng | `PASS` |
 | `$8` | INFO | Các trường thông tin chú giải bổ sung | `DP=45` |
 
-## 3. Phân tích chi tiết câu lệnh
+### 3. Phân tích chi tiết câu lệnh
 
 Chuỗi lệnh trên hoạt động theo nguyên lý đường ống (pipeline): kết quả đầu ra (`stdout`) của lệnh phía trước sẽ trở thành đầu vào (`stdin`) của lệnh tiếp theo thông qua ký tự gạch đứng `|`.
 
@@ -81,7 +82,7 @@ Lệnh `uniq` loại bỏ các dòng trùng lặp và giữ lại 1 bản sao du
 
 Lệnh `wc` (*word count*) với cờ `-l` (*lines*) đếm tổng số dòng còn lại sau khi lọc. Con số trả về chính là tổng số lượng các biến thể chung xuất hiện ở nhiều file.
 
-## 4. Một số lưu ý
+### 4. Một số lưu ý
 - Khi file VCF bị nén (`.vcf.gz`) ta dùng `zcat *.vcf.gz` (hoặc `gzcat` trên macOS) thay vì `cat` để giải nén trực tiếp vào luồng pipeline mà không cần tốn dung lượng giải nén ra đĩa cứng.
 - Để tránh trường hợp 1 biến thể xuất hiện 2 lần trong cùng một file bị tính nhầm là xuất hiện ở 2 mẫu, ta có thể tiền xử lý từng file bằng `sort -u` trước khi gom chung.
 - Khi làm việc với tập mẫu lớn (chẳng hạn 50-100 file VCF), ta cần quan tâm cả đến việc biến thể đó lặp lại với tần số bao nhiêu, cao hay thấp, để có thể đưa ra được các tiêu chuẩn đánh giá và sàng lọc phù hợp chứ không phải chỉ cần biết mỗi thông tin là nó có trùng lặp hay không. Lúc này, ta có thể thay `uniq -d | wc -l` bằng `uniq -c | sort -nr` để vừa đếm số lần xuất hiện, vừa sắp xếp các biến thể phổ biến nhất lên đầu.

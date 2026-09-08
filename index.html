@@ -25,11 +25,12 @@
       try {
         var saved = localStorage.getItem('theme');
         var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (saved === 'dark' || ((!saved || saved === 'system') && prefersDark)) {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
+        var theme = saved === 'claude' ? 'orange' : saved;
+        if (['light', 'dark', 'orange', 'sakura', 'forest'].indexOf(theme) === -1) {
+          theme = prefersDark ? 'dark' : 'light';
         }
+        document.documentElement.classList.remove('dark', 'orange', 'claude', 'sakura', 'forest');
+        if (theme !== 'light') document.documentElement.classList.add(theme);
       } catch (e) {}
     })();
   </script>

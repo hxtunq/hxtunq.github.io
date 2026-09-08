@@ -667,7 +667,7 @@ export default function BookdownView({
                       </div>
                     </div>
                     {/* Bottom drawer footer */}
-                    <div className="border-t border-brand-surface-highest flex items-center bg-brand-surface-low/60 py-2.5 px-4 shrink-0 w-full">
+                    <div className="h-10 border-t border-brand-surface-highest flex items-center bg-brand-surface-low/60 px-4 shrink-0 w-full">
                       <span className="font-sans text-[10px] text-brand-on-surface-variant/40 uppercase tracking-wider font-medium">
                         © 2026 Xuan Tung Hoang
                       </span>
@@ -740,7 +740,7 @@ export default function BookdownView({
                   </div>
 
                   {/* Bottom sidebar footer */}
-                  <div className="border-t border-brand-surface-highest flex items-center bg-brand-surface-low/30 py-2.5 px-4 shrink-0 w-full">
+                  <div className="h-10 border-t border-brand-surface-highest flex items-center bg-brand-surface-low/30 px-4 shrink-0 w-full">
                     <span className="font-sans text-[10px] text-brand-on-surface-variant/40 uppercase tracking-wider font-medium">
                       © 2026 Xuan Tung Hoang
                     </span>
@@ -772,7 +772,7 @@ export default function BookdownView({
                 </div>
 
                 {/* Prev / Next controls for chapter index inside ebook reader bottom sticky bar */}
-                <div className="border-t border-brand-surface-highest flex justify-between items-center bg-brand-surface-low/60 backdrop-blur-xs py-2.5 px-4 shrink-0 w-full select-none z-10">
+                <div className="h-10 border-t border-brand-surface-highest flex justify-between items-center bg-brand-surface-low/60 backdrop-blur-xs px-4 shrink-0 w-full select-none z-10">
                   <button
                     disabled={activePageIndex === 0}
                     onClick={() => {
@@ -784,7 +784,7 @@ export default function BookdownView({
                         }
                       }
                     }}
-                    className="font-sans font-bold text-[10px] tracking-widest text-brand-secondary hover:text-brand-primary transition-all disabled:opacity-35 cursor-pointer uppercase text-left py-1"
+                    className="h-full flex items-center font-sans font-bold text-[10px] tracking-widest text-brand-secondary hover:text-brand-primary transition-all disabled:opacity-35 cursor-pointer uppercase text-left"
                   >
                     &larr; Prev Page
                   </button>
@@ -802,7 +802,7 @@ export default function BookdownView({
                         }
                       }
                     }}
-                    className="font-sans font-bold text-[10px] tracking-widest text-brand-primary hover:text-brand-secondary transition-all disabled:opacity-35 cursor-pointer uppercase text-right py-1"
+                    className="h-full flex items-center font-sans font-bold text-[10px] tracking-widest text-brand-primary hover:text-brand-secondary transition-all disabled:opacity-35 cursor-pointer uppercase text-right"
                   >
                     Next Page &rarr;
                   </button>
