@@ -4,21 +4,19 @@
  */
 
 import React, { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
 import {
-  Search,
   Menu,
   X,
   Home,
   BookOpen,
-  FolderGit2,
-  User,
   MessageSquare,
+  FolderGit2,
   Sun,
   Moon,
   Sparkles,
   Flower2,
   Monitor,
+  Search,
   Settings,
   Palette,
   Leaf
@@ -26,12 +24,13 @@ import {
 import NavSky from "./NavSky";
 import { ThemePreference, ResolvedTheme } from "../lib/theme";
 import { bookItems } from "../lib/book-loader";
+import { useTransitionPresence } from "../lib/useTransitionPresence";
 
 interface NavbarProps {
-  activeTab: "home" | "blog" | "notes" | "docs" | "about";
+  activeTab: "home" | "blog" | "notes" | "docs";
   onNavigate: (path: string) => void;
   onContactClick: () => void;
-  onSearchToggle?: () => void;
+  onSearchToggle: () => void;
   themePreference?: ThemePreference;
   resolvedTheme?: ResolvedTheme;
   isDark?: boolean;
@@ -43,7 +42,6 @@ const navItems = [
   { key: "blog" as const, label: "Blog", path: "/blog", Icon: BookOpen },
   { key: "notes" as const, label: "Notes", path: "/notes", Icon: MessageSquare },
   ...(bookItems.length > 0 ? [{ key: "docs" as const, label: "Docs", path: "/docs", Icon: FolderGit2 }] : []),
-  { key: "about" as const, label: "About", path: "/about", Icon: User },
 ];
 
 export default function Navbar({
@@ -59,6 +57,15 @@ export default function Navbar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [settingsMenuOpen, setSettingsMenuOpen] = useState(false);
   const settingsMenuRef = useRef<HTMLDivElement>(null);
+  const settingsButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const settingsPresence = useTransitionPresence(settingsMenuOpen, "--dropdown-close-dur");
+  const mobilePresence = useTransitionPresence(mobileMenuOpen, "--panel-close-dur");
+
+  const closeMobileMenu = () => {
+    setMobileMenuOpen(false);
+    mobileMenuButtonRef.current?.focus();
+  };
 
   // Close settings popover when clicking outside
   useEffect(() => {
@@ -74,6 +81,23 @@ export default function Navbar({
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [settingsMenuOpen]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (mobileMenuOpen) {
+        closeMobileMenu();
+      } else if (settingsMenuOpen) {
+        setSettingsMenuOpen(false);
+        settingsButtonRef.current?.focus();
+      }
+    };
+
+    if (mobileMenuOpen || settingsMenuOpen) {
+      document.addEventListener("keydown", handleKeyDown);
+    }
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen, settingsMenuOpen]);
 
   const themeButtons: { key: ThemePreference; label: string; Icon: React.ComponentType<{ className?: string }> }[] = [
     { key: "light", label: "Light", Icon: Sun },
@@ -124,8 +148,11 @@ export default function Navbar({
             {/* Settings Gear Popover Container (Desktop/Laptop only, mobile has it in drawer) */}
             <div className="hidden md:block relative" ref={settingsMenuRef}>
               <button
+                ref={settingsButtonRef}
                 onClick={() => setSettingsMenuOpen(!settingsMenuOpen)}
                 aria-label="Theme settings"
+                aria-expanded={settingsMenuOpen}
+                aria-controls="theme-settings-menu"
                 title="Theme settings"
                 className={`w-9 h-9 flex items-center justify-center rounded-full transition-all duration-200 cursor-pointer outline-none ${
                   settingsMenuOpen
@@ -141,14 +168,13 @@ export default function Navbar({
               </button>
 
               {/* Settings Dropdown Popover (Theme Selector Only) */}
-              <AnimatePresence>
-                {settingsMenuOpen && onSetTheme && (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95, y: 6 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95, y: 6 }}
-                    transition={{ duration: 0.15, ease: "easeOut" }}
-                    className="absolute right-0 top-11 z-50 w-[340px] p-2 rounded-2xl bg-brand-surface-lowest border border-brand-surface-highest shadow-xl overflow-hidden font-sans space-y-1.5"
+              {settingsPresence.mounted && onSetTheme && (
+                  <div
+                    id="theme-settings-menu"
+                    data-origin="top-right"
+                    aria-hidden={!settingsMenuOpen || settingsPresence.state !== "is-open"}
+                    inert={!settingsMenuOpen || settingsPresence.state !== "is-open"}
+                    className={`absolute right-0 top-11 z-50 w-[340px] p-2 rounded-2xl bg-brand-surface-lowest border border-brand-surface-highest shadow-xl overflow-hidden font-sans space-y-1.5 t-dropdown ${settingsPresence.state}`}
                   >
                     <div className="flex items-center gap-1.5 px-1 py-0.5 text-xs text-brand-secondary font-medium">
                       <Palette className="w-3.5 h-3.5" />
@@ -187,25 +213,30 @@ export default function Navbar({
                         );
                       })}
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  </div>
+              )}
             </div>
 
-            {/* Search Button */}
+            {/* Global search trigger */}
             <button
-              onClick={onSearchToggle}
-              aria-label="Search posts"
-              title="Search"
-              className="w-9 h-9 flex items-center justify-center text-brand-on-surface-variant hover:text-brand-primary hover:bg-brand-surface-high rounded-full transition-colors cursor-pointer outline-none"
+              onClick={() => {
+                onSearchToggle();
+                if (mobileMenuOpen) closeMobileMenu();
+              }}
+              aria-label="Search site"
+              title="Search site"
+              className="w-9 h-9 flex items-center justify-center rounded-full text-brand-on-surface-variant hover:text-brand-primary hover:bg-brand-surface-high transition-colors cursor-pointer outline-none"
             >
               <Search className="w-[18px] h-[18px]" />
             </button>
 
             {/* Mobile menu trigger */}
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              ref={mobileMenuButtonRef}
+              onClick={() => (mobileMenuOpen ? closeMobileMenu() : setMobileMenuOpen(true))}
               aria-label="Toggle menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation-panel"
               className="md:hidden w-9 h-9 flex items-center justify-center text-brand-primary hover:bg-brand-surface-high rounded-full transition-colors cursor-pointer outline-none"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -215,27 +246,26 @@ export default function Navbar({
       </div>
 
       {/* Mobile Drawer */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
+      {mobilePresence.mounted && (
           <>
             {/* Backdrop overlay */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-              className="md:hidden fixed inset-0 top-16 bg-black/25 z-40 backdrop-blur-[2px]"
-              onClick={() => setMobileMenuOpen(false)}
+            <div
+              aria-hidden="true"
+              inert={mobilePresence.state !== "is-open"}
+              className={`md:hidden fixed inset-0 top-16 bg-black/25 z-40 backdrop-blur-[2px] transition-opacity duration-150 ${
+                mobilePresence.state === "is-open" ? "opacity-100" : "opacity-0 pointer-events-none"
+              }`}
+              onClick={closeMobileMenu}
             />
 
-            {/* Menu panel with fluid hardware-accelerated spring opening */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: -8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: -8 }}
-              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              style={{ willChange: "transform, opacity", transformOrigin: "top right" }}
-              className="md:hidden absolute top-[60px] left-4 right-4 z-50 rounded-2xl overflow-hidden bg-brand-nav border border-brand-nav-border shadow-xl"
+            {/* Menu panel */}
+            <div
+              id="mobile-navigation-panel"
+              data-open={mobilePresence.state === "is-open" ? "true" : "false"}
+              aria-hidden={!mobileMenuOpen || mobilePresence.state !== "is-open"}
+              inert={!mobileMenuOpen || mobilePresence.state !== "is-open"}
+              style={{ "--panel-translate-y": "-12px" } as React.CSSProperties}
+              className={`md:hidden absolute top-[60px] left-4 right-4 z-50 rounded-2xl overflow-hidden bg-brand-nav border border-brand-nav-border shadow-xl t-panel-slide ${mobilePresence.state}`}
             >
               <div className="px-3.5 py-3.5 flex flex-col gap-0.5">
                 {navItems.map(({ key, label, path, Icon }) => {
@@ -245,7 +275,7 @@ export default function Navbar({
                       key={key}
                       onClick={() => {
                         onNavigate(path);
-                        setMobileMenuOpen(false);
+                        closeMobileMenu();
                       }}
                       className={`group flex items-center gap-3.5 px-3.5 py-3 rounded-xl transition-colors duration-150 cursor-pointer ${
                         active
@@ -318,11 +348,9 @@ export default function Navbar({
                   </div>
                 )}
               </div>
-            </motion.div>
+            </div>
           </>
-        )}
-      </AnimatePresence>
+      )}
     </nav>
   );
 }
-

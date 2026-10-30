@@ -198,10 +198,6 @@ export default function BookdownView({
     return filteredBooks.filter((book) => book.category === "resources");
   }, [filteredBooks]);
 
-  const technicalNotesBooks = useMemo(() => {
-    return filteredBooks.filter((book) => book.category === "technical-notes");
-  }, [filteredBooks]);
-
   const getBookIcon = (iconName: string) => {
     switch (iconName) {
       case "biotech":
@@ -388,23 +384,6 @@ export default function BookdownView({
                   </section>
                 )}
 
-                {/* 3. TECHNICAL NOTES SECTION */}
-                <section className="space-y-4">
-                  <div>
-                    <h2 className="font-sans text-[11.5px] font-bold tracking-widest text-brand-secondary uppercase">
-                      Technical Notes
-                    </h2>
-                  </div>
-                  {technicalNotesBooks.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-                      {technicalNotesBooks.map(renderBookCard)}
-                    </div>
-                  ) : (
-                    <p className="font-mono text-xs text-brand-on-surface-variant/50 italic py-1">
-                      Coming soon...
-                    </p>
-                  )}
-                </section>
               </div>
             )}
           </motion.div>

@@ -419,20 +419,25 @@ export function renderInlineStyles(text: string): React.JSX.Element {
     .replace(/___(.*?)___/g, "<strong><em>$1</em></strong>")
     .replace(/__(.*?)__/g, "<strong>$1</strong>")
     .replace(/_([^_]+)_/g, "<em>$1</em>")
+    // Email links are used by the About page's contact paragraph.
+    .replace(
+      /\[([^\]]+)\]\((mailto:[^\s'"<>\)]+)\)/g,
+      "<a href='$2' class='text-brand-accent hover:text-brand-primary underline underline-offset-2 decoration-brand-accent/50 transition-colors'>$1</a>"
+    )
     // Markdown links: [text](url)
     .replace(
       /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
-      "<a href='$2' target='_blank' rel='noopener noreferrer' class='text-blue-600 hover:text-blue-800 underline underline-offset-2 decoration-blue-400/50 transition-colors break-all'>$1</a>"
+      "<a href='$2' target='_blank' rel='noopener noreferrer' class='text-brand-accent hover:text-brand-primary underline underline-offset-2 decoration-brand-accent/50 transition-colors break-all'>$1</a>"
     )
     // Bare URLs in parentheses: (https://...)
     .replace(
       /\((https?:\/\/[^\s)]+)\)/g,
-      "(<a href='$1' target='_blank' rel='noopener noreferrer' class='text-blue-600 hover:text-blue-800 underline underline-offset-2 decoration-blue-400/50 transition-colors break-all'>$1</a>)"
+      "(<a href='$1' target='_blank' rel='noopener noreferrer' class='text-brand-accent hover:text-brand-primary underline underline-offset-2 decoration-brand-accent/50 transition-colors break-all'>$1</a>)"
     )
     // Standalone URLs
     .replace(
       /(^|\s)(https?:\/\/[^\s<)]+)/g,
-      "$1<a href='$2' target='_blank' rel='noopener noreferrer' class='text-blue-600 hover:text-blue-800 underline underline-offset-2 decoration-blue-400/50 transition-colors break-all'>$2</a>"
+      "$1<a href='$2' target='_blank' rel='noopener noreferrer' class='text-brand-accent hover:text-brand-primary underline underline-offset-2 decoration-brand-accent/50 transition-colors break-all'>$2</a>"
     )
     // Custom inline coloring: [text]{style}
     .replace(
@@ -664,7 +669,7 @@ export function highlightOutputCode(code: string): string {
   return lines.map(highlightOutputLine).join("\n");
 }
 
-export function RenderMarkdown({ markdown }: { markdown: string }): React.JSX.Element {
+export function RenderMarkdown({ markdown, fullWidth = false }: { markdown: string; fullWidth?: boolean }): React.JSX.Element {
   const blocks = parseMarkdown(markdown);
 
   return (
@@ -919,7 +924,7 @@ export function RenderMarkdown({ markdown }: { markdown: string }): React.JSX.El
         return (
           <div key={index} className={`relative group/block w-full ${wrapperMargin}`}>
             {/* Content & Note Wrapper */}
-            <div className="relative w-full xl:max-w-[720px]">
+            <div className={fullWidth ? "relative w-full" : "relative w-full xl:max-w-[720px]"}>
               {blockElement}
  
               {/* Note Column (Positioned absolutely on the right on xl screens, static below content on mobile/tablet) */}

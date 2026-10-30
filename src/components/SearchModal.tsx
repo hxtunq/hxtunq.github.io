@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { useState, useMemo, useCallback } from "react";
-import { motion } from "motion/react";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { useTransitionPresence } from "../lib/useTransitionPresence";
+import { useDialogFocus } from "../lib/useDialogFocus";
 import {
   Search,
   X,
@@ -217,6 +218,8 @@ export default function SearchModal({
   navigate,
   triggerToast,
 }: SearchModalProps) {
+  const { mounted, state } = useTransitionPresence(isOpen, "--modal-close-dur");
+  const dialogRef = useDialogFocus(isOpen, onClose, mounted);
   const [query, setQuery] = useState("");
   const [dateFilterMode, setDateFilterMode] = useState<DateFilterMode>("all");
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
@@ -226,15 +229,17 @@ export default function SearchModal({
   const [selectedMonthNum, setSelectedMonthNum] = useState<number | null>(null);
   const [selectedDate, setSelectedDate] = useState<string>("");
 
-  // Reset internal state when closed
-  const handleClose = useCallback(() => {
+  const handleClose = onClose;
+
+  // Preserve the results during the exit, then reset for the next opening.
+  useEffect(() => {
+    if (mounted) return;
     setQuery("");
     setDateFilterMode("all");
     setSelectedYear(null);
     setSelectedMonthNum(null);
     setSelectedDate("");
-    onClose();
-  }, [onClose]);
+  }, [mounted]);
 
   const resetDateFilter = useCallback(() => {
     setDateFilterMode("all");
@@ -343,27 +348,24 @@ export default function SearchModal({
     matchedDocs.length +
     matchedPublications.length;
 
-  if (!isOpen) return null;
+  if (!mounted) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[6vh] md:pt-[10vh]">
+    <div inert={!isOpen} className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[6vh] md:pt-[10vh]">
       {/* Lightweight GPU-friendly dark backdrop */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.12 }}
+      <div
         onClick={handleClose}
-        className="fixed inset-0 bg-brand-primary/65"
+        className={`modal-backdrop ${state} fixed inset-0 bg-brand-primary/65`}
       />
 
       {/* Modal Card */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.98, y: -6 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.98, y: -6 }}
-        transition={{ duration: 0.14, ease: "easeOut" }}
-        className="relative w-full max-w-2xl bg-brand-surface-lowest border border-brand-surface-highest shadow-2xl p-5 md:p-6 z-10 rounded-none overflow-hidden"
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search Portal"
+        tabIndex={-1}
+        className={`t-modal ${state} relative w-full max-w-2xl bg-brand-surface-lowest border border-brand-surface-highest shadow-2xl p-5 md:p-6 z-10 rounded-none overflow-hidden`}
       >
         {/* Header */}
         <div className="flex justify-between items-center border-b border-brand-surface-highest pb-4 mb-4">
@@ -392,7 +394,6 @@ export default function SearchModal({
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-on-surface-variant/50 pointer-events-none" />
           <input
             type="text"
-            autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search keywords (e.g. biophysics, genomics, python)..."
@@ -796,7 +797,7 @@ export default function SearchModal({
             </>
           )}
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

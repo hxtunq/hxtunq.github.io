@@ -12,7 +12,6 @@ import Footer from "./components/Footer";
 import HomeView from "./components/HomeView";
 import BlogView from "./components/BlogView";
 import BookdownView from "./components/BookdownView";
-import AboutView from "./components/AboutView";
 import NotesView from "./components/NotesView";
 import ContactModal from "./components/ContactModal";
 import SearchModal from "./components/SearchModal";
@@ -21,9 +20,21 @@ import SearchModal from "./components/SearchModal";
 import { blogPosts } from "./lib/blog-loader";
 import { useTheme } from "./lib/theme";
 
+const getLocationPath = () => window.location.pathname + window.location.search + window.location.hash;
+
+const redirectAboutPath = (path: string) => {
+  const match = path.match(/^\/about\/?([?#].*)?$/);
+  return match ? `/${match[1] ?? ""}` : path;
+};
+
 export default function App() {
   const { preference, resolvedTheme, isDark, setPreference } = useTheme();
-  const [currentPath, setCurrentPath] = useState(window.location.pathname);
+  const [currentPath, setCurrentPath] = useState(() => {
+    const path = getLocationPath();
+    const redirectedPath = redirectAboutPath(path);
+    if (redirectedPath !== path) window.history.replaceState({}, "", redirectedPath);
+    return redirectedPath;
+  });
   const [contactOpen, setContactOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -55,7 +66,10 @@ export default function App() {
   // Sync state with browser back/forward buttons
   useEffect(() => {
     const handlePopState = () => {
-      setCurrentPath(window.location.pathname);
+      const path = getLocationPath();
+      const redirectedPath = redirectAboutPath(path);
+      if (redirectedPath !== path) window.history.replaceState({}, "", redirectedPath);
+      setCurrentPath(redirectedPath);
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
@@ -63,30 +77,31 @@ export default function App() {
 
   // Update document title based on currentPath
   useEffect(() => {
-    const cleanPath = currentPath.replace(/^\/+|\/+$/g, "");
+    const cleanPath = currentPath.split(/[?#]/)[0].replace(/^\/+|\/+$/g, "");
     if (cleanPath.startsWith("post/")) {
       const postId = cleanPath.substring("post/".length);
       const post = blogPosts.find((p) => p.id === postId);
       document.title = post ? `${post.title} — Xuan Tung Hoang` : "Xuan Tung Hoang";
     } else if (cleanPath === "blog" || cleanPath.startsWith("blog/")) {
-      document.title = "Blog — Xuan Tung Hoang";
+      document.title = `${cleanPath === "blog/moments" ? "Moments" : cleanPath === "blog/archive" ? "Archive" : "Blog"} — Xuan Tung Hoang`;
     } else if (cleanPath === "notes" || cleanPath.startsWith("notes/")) {
       document.title = "Notes — Xuan Tung Hoang";
     } else if (cleanPath === "docs" || cleanPath.startsWith("docs/")) {
       document.title = "Docs — Xuan Tung Hoang";
-    } else if (cleanPath === "about" || cleanPath.startsWith("about/")) {
-      document.title = "About — Xuan Tung Hoang";
     } else {
       document.title = "Xuan Tung Hoang";
     }
   }, [currentPath]);
 
   // Navigate helper
-  const navigate = (path: string) => {
-    if (path === currentPath) return;
-    window.history.pushState({}, "", path);
-    setCurrentPath(path);
-    window.scrollTo(0, 0);
+  const navigate = (path: string, options?: { replace?: boolean }) => {
+    const redirectedPath = redirectAboutPath(path);
+    if (redirectedPath === currentPath) return;
+    const samePage = redirectedPath.split(/[?#]/)[0] === currentPath.split(/[?#]/)[0];
+    if (options?.replace || redirectedPath !== path) window.history.replaceState({}, "", redirectedPath);
+    else window.history.pushState({}, "", redirectedPath);
+    setCurrentPath(redirectedPath);
+    if (!samePage) window.scrollTo(0, 0);
   };
 
   // Toast notification trigger
@@ -99,7 +114,7 @@ export default function App() {
 
   // Derived state: Active Tab
   const activeTab = useMemo(() => {
-    const cleanPath = currentPath.replace(/^\/+|\/+$/g, "");
+    const cleanPath = currentPath.split(/[?#]/)[0].replace(/^\/+|\/+$/g, "");
     if (cleanPath.startsWith("post/") || cleanPath === "blog" || cleanPath.startsWith("blog/")) {
       return "blog";
     }
@@ -109,15 +124,12 @@ export default function App() {
     if (cleanPath.startsWith("docs") || cleanPath.startsWith("docs/")) {
       return "docs";
     }
-    if (cleanPath === "about") {
-      return "about";
-    }
     return "home";
   }, [currentPath]);
 
   // Check if current route is a bookdown reader view
   const isBookdownReader = useMemo(() => {
-    const cleanPath = currentPath.replace(/^\/+|\/+$/g, "");
+    const cleanPath = currentPath.split(/[?#]/)[0].replace(/^\/+|\/+$/g, "");
     const parts = cleanPath.split("/");
     return parts[0] === "docs" && parts.length >= 2;
   }, [currentPath]);
@@ -162,10 +174,7 @@ export default function App() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
           >
-            <HomeView
-              onNavigate={navigate}
-              onContactClick={() => setContactOpen(true)}
-            />
+            <HomeView onContactClick={() => setContactOpen(true)} />
           </motion.div>
         )}
 
@@ -214,16 +223,6 @@ export default function App() {
           </motion.div>
         )}
 
-        {activeTab === "about" && (
-          <motion.div
-            key="about-tab"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-          >
-            <AboutView onContactClick={() => setContactOpen(true)} />
-          </motion.div>
-        )}
       </main>
 
       {/* FOOTER Wordmark & Profiles links */}

@@ -785,9 +785,7 @@ export default function CommentSection({ postId }: CommentSectionProps) {
       {/* Full-width Comments Stream */}
       <div className="divide-y divide-brand-surface-highest/60">
         {loading ? (
-          <div className="py-6 text-brand-secondary text-xs font-mono">
-            Loading comments...
-          </div>
+          null
         ) : topLevelComments.length === 0 ? null : (
           topLevelComments.map((item) => renderCommentItem(item, false))
         )}

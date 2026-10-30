@@ -5,7 +5,8 @@
 
 import React, { useState } from "react";
 import { X, Send, CheckCircle2 } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
+import { useTransitionPresence } from "../lib/useTransitionPresence";
+import { useDialogFocus } from "../lib/useDialogFocus";
 
 interface ContactModalProps {
   isOpen: boolean;
@@ -13,6 +14,8 @@ interface ContactModalProps {
 }
 
 export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
+  const { mounted, state } = useTransitionPresence(isOpen, "--modal-close-dur");
+  const dialogRef = useDialogFocus(isOpen, onClose, mounted);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("Research Discussion & Questions");
@@ -83,26 +86,23 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <>
+      {mounted && (
+        <div inert={!isOpen} className="fixed inset-0 z-50 flex items-center justify-center p-4">
           {/* Overlay background */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
+          <div
             onClick={onClose}
-            className="absolute inset-0 bg-brand-primary/60"
+            className={`modal-backdrop ${state} absolute inset-0 bg-brand-primary/60`}
           />
 
           {/* Modal content body */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98, y: 8 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className="relative w-full max-w-lg bg-brand-surface-lowest border border-brand-surface-highest rounded-none shadow-xl overflow-hidden z-10"
+          <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Get in Touch"
+            tabIndex={-1}
+            className={`t-modal ${state} relative w-full max-w-lg bg-brand-surface-lowest border border-brand-surface-highest rounded-none shadow-xl overflow-hidden z-10`}
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-brand-surface-highest px-6 py-4 bg-brand-surface-low">
@@ -111,6 +111,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
               </h3>
               <button
                 onClick={onClose}
+                aria-label="Close contact form"
                 className="w-8 h-8 flex items-center justify-center text-brand-on-surface-variant hover:text-brand-primary hover:bg-brand-surface-high transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -220,9 +221,9 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                 </form>
               )}
             </div>
-          </motion.div>
+          </div>
         </div>
       )}
-    </AnimatePresence>
+    </>
   );
 }

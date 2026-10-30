@@ -96,6 +96,17 @@ export const bookMetadataList: BookMetadata[] = [
     published: false,
   },
   {
+    id: "shotgun-metagenomics",
+    title: "Shotgun Metagenomics",
+    description: "Cẩm nang thực hành toàn diện về giải trình tự Shotgun Metagenomics: từ kiểm soát chất lượng dữ liệu, định danh phân loại, chú giải chức năng đến lắp ráp metagenome và phân tích thống kê quần xã vi sinh vật.",
+    iconName: "biotech",
+    category: "resources",
+    language: "Vietnamese",
+    typeLabel: "Resource & Hands-on Guide",
+    tags: ["metagenomics", "shotgun", "bioinformatics", "microbiome", "r"],
+    published: true,
+  },
+  {
     id: "data-science",
     title: "Khoa học Dữ liệu Sinh học",
     description: "Tổng hợp tài liệu tham khảo về Bash, R, Python và thống kê ứng dụng trong Sinh học.",
