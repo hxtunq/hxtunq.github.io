@@ -414,7 +414,8 @@ export default function PanspermiaBackdrop({ subtle = false }: { subtle?: boolea
     let ripples: Ripple[] = [];
     let flashes: Flash[] = [];
     let debris: Debris[] = [];
-    let nextLaunch = 2500;
+    let nextLaunch = 3500;
+    let lastRoute = -1;
     let nextAerosol = 1800;
     let plumeClock = 0;
 
@@ -587,6 +588,7 @@ export default function PanspermiaBackdrop({ subtle = false }: { subtle?: boolea
       ripples = [];
       flashes = [];
       debris = [];
+      nextLaunch = Math.max(nextLaunch, 3500);
     };
 
     layout();
@@ -875,18 +877,19 @@ export default function PanspermiaBackdrop({ subtle = false }: { subtle?: boolea
         if (!inView(d, 24)) respawnDust(d, false);
       }
 
-      // I. Escape: launch a new impact-ejection event now and then
-      nextLaunch -= dt;
-      const maxTransfers = W >= 900 ? 2 : 1;
-      if (nextLaunch <= 0) {
-        if (transfers.length < maxTransfers) {
-          const busy = new Set(transfers.map((t) => t.route));
-          const options = ROUTES.map((r, i) => (busy.has(i) ? 0 : r[3]));
+      // I. Escape: launch one impact-ejection event at a time, with a calm pause after landing
+      if (transfers.length === 0) {
+        nextLaunch -= dt;
+        if (nextLaunch <= 0) {
+          const options = ROUTES.map((r, i) => (i === lastRoute ? 0 : r[3]));
           let roll = rand() * options.reduce((a, b) => a + b, 0);
           const idx = options.findIndex((wgt) => (roll -= wgt) <= 0 && wgt > 0);
-          if (idx >= 0) launch(idx, now);
+          if (idx >= 0) {
+            launch(idx, now);
+            lastRoute = idx;
+          }
+          nextLaunch = 11000 + rand() * 6000;
         }
-        nextLaunch = 8000 + rand() * 4000;
       }
 
       // II-III. Transit and landing

@@ -14,15 +14,15 @@ export function getSystemTheme(): ResolvedTheme {
 }
 
 export function getInitialPreference(): ThemePreference {
-  if (typeof window === "undefined") return "system";
+  if (typeof window === "undefined") return "dark";
   try {
     const saved = localStorage.getItem("theme");
-    if (saved === "light" || saved === "dark" || saved === "system") return saved;
+    if (saved === "light" || saved === "dark") return saved;
   } catch (e) {
     console.error("Error reading theme preference from localStorage", e);
   }
-  // Retired themes (forest, orange, sakura) fall back to following the OS
-  return "system";
+  // Default to dark mode for first-time visitors (and retired/system preferences)
+  return "dark";
 }
 
 export function applyThemeClass(resolved: ResolvedTheme) {

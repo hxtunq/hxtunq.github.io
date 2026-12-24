@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 
 <head>
   <meta charset="UTF-8" />
@@ -20,17 +20,13 @@
       }
     }(window.location));
 
-    // Theme initialization to prevent theme flash (FOUC)
+    // Theme initialization to prevent theme flash (FOUC); defaults to dark
     (function() {
       try {
         var saved = localStorage.getItem('theme');
-        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var theme = saved;
-        if (theme !== 'light' && theme !== 'dark') {
-          theme = prefersDark ? 'dark' : 'light';
-        }
+        var theme = saved === 'light' ? 'light' : 'dark';
         document.documentElement.classList.remove('dark', 'orange', 'claude', 'sakura', 'forest');
-        if (theme !== 'light') document.documentElement.classList.add(theme);
+        if (theme === 'dark') document.documentElement.classList.add('dark');
       } catch (e) {}
     })();
   </script>

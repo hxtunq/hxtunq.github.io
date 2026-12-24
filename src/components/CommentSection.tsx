@@ -439,10 +439,10 @@ export default function CommentSection({ postId }: CommentSectionProps) {
           {/* Author Name + Timestamp + Delete */}
           <div className="flex items-center justify-between gap-2 mb-1">
             <div className="flex items-center gap-2">
-              <span className="font-sans font-semibold text-xs sm:text-[13px] text-brand-primary leading-none">
+              <span className="font-sans font-semibold text-[13px] text-brand-primary leading-none">
                 {item.user_name}
               </span>
-              <span className="text-[10.5px] font-mono text-brand-secondary leading-none">
+              <span className="text-xs font-mono text-brand-secondary leading-none">
                 {formatCommentDate(item.created_at)}
               </span>
             </div>
@@ -450,7 +450,7 @@ export default function CommentSection({ postId }: CommentSectionProps) {
             {canDelete && (
               <button
                 onClick={() => handleDelete(item.id)}
-                className="text-[11px] text-brand-secondary hover:text-rose-500 underline transition-colors cursor-pointer leading-none"
+                className="text-xs text-brand-secondary hover:text-rose-500 underline transition-colors cursor-pointer leading-none"
               >
                 Delete
               </button>
@@ -458,12 +458,12 @@ export default function CommentSection({ postId }: CommentSectionProps) {
           </div>
 
           {/* Comment Body */}
-          <p className="font-sans text-xs sm:text-[13px] leading-relaxed text-justify text-brand-on-surface whitespace-pre-wrap break-words mb-2">
+          <p className="font-sans text-sm leading-relaxed text-justify text-brand-on-surface whitespace-pre-wrap break-words mb-2">
             {item.content}
           </p>
 
           {/* Actions Row: Reactions + Author Heart Badge + Reply Button */}
-          <div className="flex flex-wrap items-center gap-3 text-[11px] text-brand-secondary relative">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-brand-secondary relative">
             {/* Like Button */}
             <button
               type="button"
@@ -537,13 +537,13 @@ export default function CommentSection({ postId }: CommentSectionProps) {
                         }
                         handleToggleReaction(item.id, emoji);
                       }}
-                      className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono border transition-all cursor-pointer ${
+                      className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-mono border transition-all cursor-pointer ${
                         active
                           ? "bg-brand-surface-low border-brand-primary/60 text-brand-primary font-bold shadow-2xs"
                           : "bg-brand-surface-lowest border-brand-surface-highest text-brand-secondary hover:border-brand-primary/40"
                       }`}
                     >
-                      <NativeEmoji emoji={emoji} className="text-[13px] w-3.5 h-3.5" />
+                      <NativeEmoji emoji={emoji} className="text-sm w-3.5 h-3.5" />
                       <span>{userList.length}</span>
                     </button>
                   );
@@ -588,7 +588,7 @@ export default function CommentSection({ postId }: CommentSectionProps) {
           {/* Inline Reply Form */}
           {replyingToId === item.id && (
             <div className="mt-3 pl-3 sm:pl-3.5 border-l-2 border-brand-surface-highest">
-              <div className="text-[11px] text-brand-secondary mb-1.5">
+              <div className="text-xs text-brand-secondary mb-1.5">
                 Replying to <strong className="text-brand-primary">{item.user_name}</strong>
               </div>
               <textarea
@@ -596,13 +596,13 @@ export default function CommentSection({ postId }: CommentSectionProps) {
                 onChange={(e) => setReplyText(e.target.value)}
                 rows={2}
                 placeholder="Write a reply..."
-                className="w-full p-2.5 rounded-none bg-brand-surface-lowest border border-brand-surface-highest text-brand-on-surface text-xs focus:outline-none focus:border-brand-primary transition-colors"
+                className="w-full p-2.5 rounded-none bg-brand-surface-lowest border border-brand-surface-highest text-brand-on-surface text-sm leading-relaxed focus:outline-none focus:border-brand-primary transition-colors"
               />
               <div className="flex items-center justify-end gap-2 mt-1.5">
                 <button
                   type="button"
                   onClick={() => setReplyingToId(null)}
-                  className="px-3 py-1 text-xs text-brand-secondary hover:text-brand-primary cursor-pointer"
+                  className="px-3 py-1.5 text-sm text-brand-secondary hover:text-brand-primary cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -610,7 +610,7 @@ export default function CommentSection({ postId }: CommentSectionProps) {
                   type="button"
                   disabled={submittingReply || !replyText.trim()}
                   onClick={() => handleReplySubmit(item.id)}
-                  className="px-3.5 py-1 bg-brand-primary text-brand-surface-lowest text-xs font-medium hover:opacity-90 disabled:opacity-40 cursor-pointer"
+                  className="px-3.5 py-1.5 bg-brand-primary text-brand-surface-lowest text-sm font-medium hover:opacity-90 disabled:opacity-40 cursor-pointer"
                 >
                   {submittingReply ? "Replying..." : "Post Reply"}
                 </button>
@@ -623,9 +623,9 @@ export default function CommentSection({ postId }: CommentSectionProps) {
             <div className="mt-2.5">
               <button
                 onClick={() => toggleReplies(item.id)}
-                className="flex items-center gap-1.5 text-xs font-semibold text-brand-secondary hover:text-brand-primary transition-colors cursor-pointer py-0.5"
+                className="flex items-center gap-1.5 text-sm font-semibold text-brand-secondary hover:text-brand-primary transition-colors cursor-pointer py-0.5"
               >
-                <span className="text-[9px] transform transition-transform">
+                <span className="text-[10px] transform transition-transform">
                   {isExpanded ? "▲" : "▼"}
                 </span>
                 <span>
@@ -656,10 +656,10 @@ export default function CommentSection({ postId }: CommentSectionProps) {
       {/* Editorial Header */}
       <div className="flex items-baseline justify-between mb-4">
         <div className="flex items-baseline gap-2">
-          <h3 className="font-sans font-bold text-sm sm:text-[15px] uppercase tracking-wider text-brand-primary">
+          <h3 className="font-sans font-bold text-base sm:text-lg uppercase tracking-wider text-brand-primary">
             Comments
           </h3>
-          <span className="text-xs font-mono text-brand-secondary">
+          <span className="text-[13px] font-mono text-brand-secondary">
             ({comments.length})
           </span>
         </div>
@@ -668,7 +668,7 @@ export default function CommentSection({ postId }: CommentSectionProps) {
       {/* Status Notice */}
       {statusMessage && (
         <div
-          className={`mb-4 py-2 px-3 text-xs rounded border ${
+          className={`mb-4 py-2 px-3 text-[13px] rounded border ${
             statusMessage.type === "error"
               ? "bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400"
               : "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
@@ -703,19 +703,19 @@ export default function CommentSection({ postId }: CommentSectionProps) {
                 onChange={(e) => setCommentText(e.target.value)}
                 rows={2}
                 placeholder="Share your perspective or leave a comment..."
-                className="w-full p-2.5 sm:p-3 rounded-none bg-brand-surface-lowest border border-brand-surface-highest text-brand-on-surface text-xs sm:text-[13px] leading-relaxed focus:outline-none focus:border-brand-primary transition-colors placeholder:text-brand-on-surface-variant/60 resize-y"
+                className="w-full p-2.5 sm:p-3 rounded-none bg-brand-surface-lowest border border-brand-surface-highest text-brand-on-surface text-sm leading-relaxed focus:outline-none focus:border-brand-primary transition-colors placeholder:text-brand-on-surface-variant/60 resize-y"
               />
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5 text-xs">
                 <div className="flex items-center gap-1.5 text-brand-secondary">
-                  <span className="text-brand-on-surface text-[11.5px]">
+                  <span className="text-brand-on-surface text-xs">
                     Commenting as: <strong className="text-brand-primary font-semibold">{getUserDisplayName()}</strong>
                   </span>
                   <span>•</span>
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="text-brand-secondary hover:text-brand-primary underline transition-colors cursor-pointer text-[11px]"
+                    className="text-brand-secondary hover:text-brand-primary underline transition-colors cursor-pointer text-xs"
                   >
                     Sign out
                   </button>
@@ -724,7 +724,7 @@ export default function CommentSection({ postId }: CommentSectionProps) {
                 <button
                   type="submit"
                   disabled={submitting || !commentText.trim()}
-                  className="px-4 py-1.5 bg-brand-primary text-brand-surface-lowest text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-40 cursor-pointer"
+                  className="px-4 py-1.5 bg-brand-primary text-brand-surface-lowest text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-40 cursor-pointer"
                 >
                   {submitting ? "Posting..." : "Post Comment"}
                 </button>
@@ -738,16 +738,16 @@ export default function CommentSection({ postId }: CommentSectionProps) {
                 onChange={(e) => setCommentText(e.target.value)}
                 rows={2}
                 placeholder="Share your perspective or leave a comment..."
-                className="w-full p-2.5 sm:p-3 rounded-none bg-brand-surface-lowest border border-brand-surface-highest text-brand-on-surface text-xs sm:text-[13px] leading-relaxed focus:outline-none focus:border-brand-primary transition-colors placeholder:text-brand-on-surface-variant/60 resize-y"
+                className="w-full p-2.5 sm:p-3 rounded-none bg-brand-surface-lowest border border-brand-surface-highest text-brand-on-surface text-sm leading-relaxed focus:outline-none focus:border-brand-primary transition-colors placeholder:text-brand-on-surface-variant/60 resize-y"
               />
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="text-brand-on-surface-variant text-[11.5px]">Sign in to post:</span>
+                  <span className="text-brand-on-surface-variant text-xs">Sign in to post:</span>
                   <button
                     type="button"
                     onClick={() => handleLogin("google")}
-                    className="flex items-center gap-1 px-2.5 py-1 border border-brand-surface-highest hover:border-brand-primary bg-brand-surface-lowest text-brand-primary font-medium text-xs transition-colors cursor-pointer"
+                    className="flex items-center gap-1 px-2.5 py-1 border border-brand-surface-highest hover:border-brand-primary bg-brand-surface-lowest text-brand-primary font-medium text-[13px] transition-colors cursor-pointer"
                   >
                     <svg className="w-3.5 h-3.5" viewBox="0 0 24 24">
                       <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -761,7 +761,7 @@ export default function CommentSection({ postId }: CommentSectionProps) {
                   <button
                     type="button"
                     onClick={() => handleLogin("github")}
-                    className="flex items-center gap-1 px-2.5 py-1 border border-brand-surface-highest hover:border-brand-primary bg-brand-surface-lowest text-brand-primary font-medium text-xs transition-colors cursor-pointer"
+                    className="flex items-center gap-1 px-2.5 py-1 border border-brand-surface-highest hover:border-brand-primary bg-brand-surface-lowest text-brand-primary font-medium text-[13px] transition-colors cursor-pointer"
                   >
                     <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                       <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
@@ -772,7 +772,7 @@ export default function CommentSection({ postId }: CommentSectionProps) {
 
                 <button
                   type="submit"
-                  className="px-4 py-1.5 bg-brand-primary text-brand-surface-lowest text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer"
+                  className="px-4 py-1.5 bg-brand-primary text-brand-surface-lowest text-sm font-medium hover:opacity-90 transition-opacity cursor-pointer"
                 >
                   Post Comment
                 </button>

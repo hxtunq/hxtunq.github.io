@@ -57,7 +57,7 @@ export default function Navbar({
   activeTab,
   onNavigate,
   onSearchToggle,
-  resolvedTheme = "light",
+  resolvedTheme = "dark",
   onSetTheme,
 }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);

@@ -53,7 +53,7 @@ export default function BookdownView({
   currentPath,
   navigate,
   onSetTheme,
-  resolvedTheme = "light",
+  resolvedTheme = "dark",
 }: BookdownViewProps) {
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const themeMenuRef = useRef<HTMLDivElement>(null);

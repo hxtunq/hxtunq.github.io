@@ -93,7 +93,7 @@ export default function App() {
     } else if (cleanPath === "about") {
       document.title = "About — Xuan Tung Hoang";
     } else {
-      document.title = "Xuan Tung Hoang — Research Repository";
+      document.title = "Xuan Tung Hoang";
     }
   }, [currentPath]);
 
