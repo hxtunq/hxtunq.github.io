@@ -638,7 +638,7 @@ export default function SearchModal({
               {matchedNotes.length > 0 && (
                 <div className="space-y-3">
                   <h4 className="font-sans text-[11px] font-bold text-brand-secondary tracking-widest uppercase border-b border-brand-surface-highest pb-1.5">
-                    Notes ({matchedNotes.length})
+                    News ({matchedNotes.length})
                   </h4>
                   <div className="space-y-2.5">
                     {matchedNotes.map((item) => (
@@ -646,7 +646,7 @@ export default function SearchModal({
                         key={item.id}
                         className="p-3.5 border border-brand-surface-highest bg-brand-surface-low/40 hover:bg-brand-surface-low cursor-pointer flex justify-between items-start gap-4 rounded-xs transition-colors group"
                         onClick={() => {
-                          navigate("/notes");
+                          navigate(`/news#${item.id}`);
                           handleClose();
                           setTimeout(() => {
                             document
@@ -682,7 +682,7 @@ export default function SearchModal({
               {matchedBlogs.length > 0 && (
                 <div className="space-y-3">
                   <h4 className="font-sans text-[11px] font-bold text-brand-secondary tracking-widest uppercase border-b border-brand-surface-highest pb-1.5">
-                    Blog Posts ({matchedBlogs.length})
+                    Writing ({matchedBlogs.length})
                   </h4>
                   <div className="space-y-2.5">
                     {matchedBlogs.map((item) => (
@@ -720,7 +720,7 @@ export default function SearchModal({
               {matchedDocs.length > 0 && (
                 <div className="space-y-3">
                   <h4 className="font-sans text-[11px] font-bold text-brand-secondary tracking-widest uppercase border-b border-brand-surface-highest pb-1.5">
-                    Docs ({matchedDocs.length})
+                    Documents ({matchedDocs.length})
                   </h4>
                   <div className="space-y-2.5">
                     {matchedDocs.map((ch) => (
@@ -728,7 +728,7 @@ export default function SearchModal({
                         key={`${ch.bookId}-${ch.id}`}
                         className="p-3.5 border border-brand-surface-highest bg-brand-surface-low/40 hover:bg-brand-surface-low cursor-pointer flex justify-between items-start gap-4 rounded-xs transition-colors group"
                         onClick={() => {
-                          navigate(`/docs/${ch.bookId}/${ch.id}`);
+                          navigate(`/documents/${ch.bookId}/${ch.id}`);
                           handleClose();
                         }}
                       >

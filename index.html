@@ -25,8 +25,8 @@
       try {
         var saved = localStorage.getItem('theme');
         var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var theme = saved === 'claude' ? 'orange' : saved;
-        if (['light', 'dark', 'orange', 'sakura', 'forest'].indexOf(theme) === -1) {
+        var theme = saved;
+        if (theme !== 'light' && theme !== 'dark') {
           theme = prefersDark ? 'dark' : 'light';
         }
         document.documentElement.classList.remove('dark', 'orange', 'claude', 'sakura', 'forest');

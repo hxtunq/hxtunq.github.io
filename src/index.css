@@ -1,25 +1,33 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap');
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   color-scheme: light;
-  /* Clean light "academic white" palette.
-     Surfaces get lighter as they are raised: bg < surface-low < surface-lowest. */
-  --color-brand-primary: #091426;        /* near-black ink: headings, emphasis, active nav */
-  --color-brand-secondary: #515f74;      /* muted slate: mono labels, meta */
-  --color-brand-accent: #0e7490;         /* deep teal: interactive fills & links */
+  /* Crisp, translucent cool-alabaster light palette (Ocean + Bio-Emerald + Spectral Violet harmony) */
+  --color-brand-primary: #0f172a;        /* deep slate-navy ink: headings, emphasis */
+  --color-brand-secondary: #526071;      /* cool graphite-slate: margin notes, mono labels */
+  --color-brand-accent: #5b8fb9;         /* soft pale blue: calm editorial accent */
   --color-brand-accent-ink: #ffffff;     /* text placed on top of accent fills */
-  --color-brand-bg: #ffffff;             /* pure white page base */
-  --color-brand-surface-low: #f2f4f6;    /* recessed panels & inputs */
-  --color-brand-surface-lowest: #ffffff; /* elevated cards */
-  --color-brand-surface-high: #e6e8ea;   /* hover / raised */
-  --color-brand-surface-highest: #e0e3e5;/* hairline borders */
-  --color-brand-on-surface: #191c1e;     /* body text */
-  --color-brand-on-surface-variant: #45474c; /* muted body text */
-  --color-brand-nav: #f2f4f6;            /* floating nav pill, tinted against the white page */
-  --color-brand-nav-border: #e2e6ea;     /* outline around the pill */
+  --color-brand-bg: #f8fafc;             /* luminous cool crystal-paper base */
+  --color-brand-surface-low: #eef3f8;    /* recessed panels, margin boxes & inputs */
+  --color-brand-surface-lowest: #ffffff; /* elevated surfaces */
+  --color-brand-surface-high: #e2eaf2;   /* hover / raised */
+  --color-brand-surface-highest: #d7e1ec;/* fine hairline rules */
+  --color-brand-on-surface: #182230;     /* high-contrast body text */
+  --color-brand-on-surface-variant: #425060; /* secondary body text */
+  --color-brand-nav: #f8fafc;            /* flat editorial masthead */
+  --color-brand-nav-border: #d7e1ec;     /* hairline rule under masthead */
+
+  /* Solar System Spectral Palette (G2V Champagne Corona · Pale Blue · Periwinkle · Deep-Space Violet) */
+  --bio-sun: 235, 195, 145;              /* G2V Solar Champagne (~5778 K blackbody corona) */
+  --bio-c1: 91, 143, 185;                /* Pale Blue (#5b8fb9) */
+  --bio-c2: 104, 128, 186;               /* Celestial Periwinkle */
+  --bio-c3: 124, 58, 237;                /* Deep-Space Violet (#7c3aed) */
+  --bio-wash-opacity: 0.11;
+  --bio-fill-alpha: 0.085;
+  --bio-line-alpha: 0.24;
 
   /* Heatmap levels (Classic GitHub Green) */
   --heatmap-empty: #ebedf0;
@@ -39,8 +47,8 @@
   /* Antigravity IDE / VS Code Dark Modern palette */
   --color-brand-primary: #ffffff;        /* crisp white for headings & primary ink */
   --color-brand-secondary: #969696;      /* muted gray for labels & comments */
-  --color-brand-accent: #3794ff;         /* Antigravity IDE signature blue accent */
-  --color-brand-accent-ink: #ffffff;     /* white text on accent fills */
+  --color-brand-accent: #93c5fd;         /* soft pale sky blue matching dark cosmos */
+  --color-brand-accent-ink: #0f172a;     /* dark ink on pale blue accent fills */
   --color-brand-bg: #1e1e1e;             /* Antigravity IDE main editor canvas background */
   --color-brand-surface-low: #1e1e1e;    /* match editor canvas background for seamless frame blending */
   --color-brand-surface-lowest: #252526; /* elevated cards, dialogs & reader canvas */
@@ -62,6 +70,15 @@
   --heatmap-l3-border: #39d353;
   --heatmap-l4: #39d353;
   --heatmap-l4-border: #56e36d;
+
+  /* Deep-Space Solar System Palette */
+  --bio-sun: 252, 224, 178;
+  --bio-c1: 147, 197, 253;
+  --bio-c2: 139, 156, 246;
+  --bio-c3: 167, 139, 250;
+  --bio-wash-opacity: 0.13;
+  --bio-fill-alpha: 0.09;
+  --bio-line-alpha: 0.22;
 }
 
 .orange, .claude {
@@ -92,6 +109,14 @@
   --heatmap-l3-border: #b55333;
   --heatmap-l4: #983f23;
   --heatmap-l4-border: #7e3118;
+
+  /* Warm Mineral & Verdigris Turing Palette */
+  --bio-c1: 194, 65, 12;
+  --bio-c2: 217, 119, 6;
+  --bio-c3: 15, 118, 110;
+  --bio-wash-opacity: 0.11;
+  --bio-fill-alpha: 0.08;
+  --bio-line-alpha: 0.21;
 }
 
 .sakura {
@@ -122,12 +147,21 @@
   --heatmap-l3-border: #9d174d;
   --heatmap-l4: #881337;
   --heatmap-l4-border: #700f2b;
+
+  /* Blossom & Orchid Turing Palette */
+  --bio-c1: 225, 29, 72;
+  --bio-c2: 168, 85, 247;
+  --bio-c3: 236, 72, 153;
+  --bio-wash-opacity: 0.11;
+  --bio-fill-alpha: 0.075;
+  --bio-line-alpha: 0.20;
 }
 
 @theme {
-  --font-sans: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
-  --font-serif: var(--font-sans);
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Geist", "Noto Sans", "Noto Sans JP", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  --font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", Times, serif;
+  /* Only two typefaces on the site: Geist (text) and Newsreader (titles). */
+  --font-mono: var(--font-sans);
 
   --color-brand-primary: var(--color-brand-primary);
   --color-brand-secondary: var(--color-brand-secondary);
@@ -243,7 +277,8 @@ body {
 .about-content ul { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; list-style: none; }
 .about-content ul li { margin: 0; padding: .3rem .65rem; border: 1px solid var(--color-brand-surface-highest); border-radius: 8px; background: var(--color-brand-surface-low); font-size: 12px; text-align: left; }
 .about-content ul li strong { font-weight: 500; }
-.about-content a { color: var(--color-brand-primary); font-weight: 700; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--color-brand-primary) 35%, transparent); text-decoration-thickness: 1px; text-underline-offset: 2px; word-break: normal; overflow-wrap: anywhere; }
+.about-content a { color: var(--color-brand-accent); font-weight: 500; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--color-brand-accent) 40%, transparent); text-decoration-thickness: 1px; text-underline-offset: 3px; word-break: normal; overflow-wrap: anywhere; transition: text-decoration-color 150ms ease; }
+.about-content a:hover { text-decoration-color: var(--color-brand-accent); }
 .blog-scaffold :is(a, button, input):focus-visible { outline: 2px solid var(--color-brand-accent); outline-offset: 3px; }
 .blog-scaffold .archive-search input:focus,
 .blog-scaffold .archive-search input:focus-visible { border: 0; outline: 0; box-shadow: none; }
@@ -268,14 +303,39 @@ body {
   .archive-entry-tags button { font-size: 10px; }
 }
 
-/* Keep the introduction beside the avatar and fill the shared navbar width. */
+/* Editorial layout grid: left margin column for section numbers, dates, and sidenotes */
+.editorial-shell {
+  width: 100%;
+  max-width: 980px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+@media (min-width: 768px) {
+  .editorial-shell {
+    padding-inline: 2rem;
+  }
+}
+
+.editorial-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+@media (min-width: 768px) {
+  .editorial-grid {
+    grid-template-columns: 185px minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+}
+
+/* Keep the introduction beside the avatar and fill the shared container width. */
 .home-profile-row { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 768px) {
-  .home-profile-row { grid-template-columns: 214px minmax(0, 1fr); }
+  .home-profile-row { grid-template-columns: 164px minmax(0, 1fr); }
 }
 /* Base custom styles to guarantee a pristine grid layout on high resolution screens */
 .max-w-container-max {
-  max-width: 1120px;
+  max-width: 980px;
 }
 
 .max-w-reading-width {
@@ -420,6 +480,67 @@ pre, code {
   --heatmap-l3-border: #30795a;
   --heatmap-l4: #1f614c;
   --heatmap-l4-border: #174d3d;
+
+  /* Botanical Chlorophyll & Stream Turing Palette */
+  --bio-c1: 13, 148, 136;
+  --bio-c2: 22, 163, 74;
+  --bio-c3: 3, 105, 161;
+  --bio-wash-opacity: 0.11;
+  --bio-fill-alpha: 0.08;
+  --bio-line-alpha: 0.22;
+}
+
+/* ==========================================================================
+   UNIQUE TURING MORPHOGENESIS & SPECTRAL BIO-BACKDROP
+   ========================================================================== */
+.turing-wash-layer {
+  background:
+    radial-gradient(50rem 36rem at -6% 4%, rgba(var(--bio-sun), calc(var(--bio-wash-opacity) * 1.18)), transparent 70%),
+    radial-gradient(54rem 38rem at 90% -6%, rgba(var(--bio-c1), var(--bio-wash-opacity)), transparent 72%),
+    radial-gradient(46rem 34rem at 88% 82%, rgba(var(--bio-c3), calc(var(--bio-wash-opacity) * 0.88)), transparent 74%),
+    radial-gradient(40rem 30rem at 8% 92%, rgba(var(--bio-c1), calc(var(--bio-wash-opacity) * 0.72)), transparent 74%);
+  animation: bio-wash-breathe 36s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Attenuate the center reading column so typography stays 100% razor-sharp,
+   while letting Turing coral colonies & microbial spores bloom in the margins */
+.turing-center-mask {
+  -webkit-mask-image: radial-gradient(
+    ellipse 42% 68% at 50% 48%,
+    rgba(0, 0, 0, 0.14) 0%,
+    rgba(0, 0, 0, 0.28) 50%,
+    rgba(0, 0, 0, 0.98) 96%
+  );
+  mask-image: radial-gradient(
+    ellipse 42% 68% at 50% 48%,
+    rgba(0, 0, 0, 0.14) 0%,
+    rgba(0, 0, 0, 0.28) 50%,
+    rgba(0, 0, 0, 0.98) 96%
+  );
+}
+
+.turing-field-drift {
+  animation: turing-slow-drift 78s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes bio-wash-breathe {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-1.5%, 1.8%, 0) scale(1.04);
+  }
+}
+
+@keyframes turing-slow-drift {
+  0% {
+    transform: translate3d(-2%, -1.5%, 0) rotate(0deg) scale(1.01);
+  }
+  100% {
+    transform: translate3d(2.5%, 2%, 0) rotate(1.8deg) scale(1.05);
+  }
 }
 
 /* Forest gives content cards and prose surfaces the same green-tinted paper. */

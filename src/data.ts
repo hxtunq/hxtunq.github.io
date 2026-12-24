@@ -60,17 +60,6 @@ export const bookMetadataList: BookMetadata[] = [
   },
 
   // --- TECHNICAL NOTES ---
-  {
-    id: "bash-fundamentals-bioinformatics",
-    title: "Bash for Bioinformatics",
-    description: "Essential Bash and Shell scripting guide for bioinformatics workflows and large-scale data processing.",
-    iconName: "terminal",
-    category: "technical-notes",
-    language: "Vietnamese",
-    typeLabel: "Technical Notes",
-    tags: ["code"],
-    published: false,
-  },
 
   // --- RESOURCES ---
   {
@@ -94,17 +83,6 @@ export const bookMetadataList: BookMetadata[] = [
     typeLabel: "Resource & Protocols",
     tags: ["bioinformatics", "workflows"],
     published: false,
-  },
-  {
-    id: "shotgun-metagenomics",
-    title: "Shotgun Metagenomics",
-    description: "Cẩm nang thực hành toàn diện về giải trình tự Shotgun Metagenomics: từ kiểm soát chất lượng dữ liệu, định danh phân loại, chú giải chức năng đến lắp ráp metagenome và phân tích thống kê quần xã vi sinh vật.",
-    iconName: "biotech",
-    category: "resources",
-    language: "Vietnamese",
-    typeLabel: "Resource & Hands-on Guide",
-    tags: ["metagenomics", "shotgun", "bioinformatics", "microbiome", "r"],
-    published: true,
   },
   {
     id: "data-science",

@@ -9,6 +9,8 @@ import { motion, AnimatePresence } from "motion/react";
 // Components Imports
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import PanspermiaBackdrop from "./components/PanspermiaBackdrop";
+import IndexView from "./components/IndexView";
 import HomeView from "./components/HomeView";
 import BlogView from "./components/BlogView";
 import BookdownView from "./components/BookdownView";
@@ -20,21 +22,24 @@ import SearchModal from "./components/SearchModal";
 import { blogPosts } from "./lib/blog-loader";
 import { useTheme } from "./lib/theme";
 
-const getLocationPath = () => window.location.pathname + window.location.search + window.location.hash;
+// Map retired URLs onto the current section names so old links keep working.
+const normalizePath = (path: string) =>
+  path
+    .replace(/^\/home(?=\/|[?#]|$)/, "/about")
+    .replace(/^\/(?:reading|notes)(?=\/|[?#]|$)/, "/news")
+    .replace(/^\/blog(?=\/|[?#]|$)/, "/writing")
+    .replace(/^\/(?:projects|docs)(?=\/|[?#]|$)/, "/documents");
 
-const redirectAboutPath = (path: string) => {
-  const match = path.match(/^\/about\/?([?#].*)?$/);
-  return match ? `/${match[1] ?? ""}` : path;
+const getLocationPath = () => {
+  const path = window.location.pathname + window.location.search + window.location.hash;
+  const target = normalizePath(path);
+  if (target !== path) window.history.replaceState({}, "", target);
+  return target;
 };
 
 export default function App() {
   const { preference, resolvedTheme, isDark, setPreference } = useTheme();
-  const [currentPath, setCurrentPath] = useState(() => {
-    const path = getLocationPath();
-    const redirectedPath = redirectAboutPath(path);
-    if (redirectedPath !== path) window.history.replaceState({}, "", redirectedPath);
-    return redirectedPath;
-  });
+  const [currentPath, setCurrentPath] = useState(getLocationPath);
   const [contactOpen, setContactOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -47,11 +52,11 @@ export default function App() {
         setSearchOpen((prev) => !prev);
       } else if (e.key === "/" && !searchOpen) {
         const activeEl = document.activeElement;
-        const isInput = activeEl && (
-          activeEl.tagName === "INPUT" ||
-          activeEl.tagName === "TEXTAREA" ||
-          (activeEl as HTMLElement).isContentEditable
-        );
+        const isInput =
+          activeEl &&
+          (activeEl.tagName === "INPUT" ||
+            activeEl.tagName === "TEXTAREA" ||
+            (activeEl as HTMLElement).isContentEditable);
         if (!isInput) {
           e.preventDefault();
           setSearchOpen(true);
@@ -66,10 +71,7 @@ export default function App() {
   // Sync state with browser back/forward buttons
   useEffect(() => {
     const handlePopState = () => {
-      const path = getLocationPath();
-      const redirectedPath = redirectAboutPath(path);
-      if (redirectedPath !== path) window.history.replaceState({}, "", redirectedPath);
-      setCurrentPath(redirectedPath);
+      setCurrentPath(getLocationPath());
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
@@ -82,25 +84,27 @@ export default function App() {
       const postId = cleanPath.substring("post/".length);
       const post = blogPosts.find((p) => p.id === postId);
       document.title = post ? `${post.title} — Xuan Tung Hoang` : "Xuan Tung Hoang";
-    } else if (cleanPath === "blog" || cleanPath.startsWith("blog/")) {
-      document.title = `${cleanPath === "blog/moments" ? "Moments" : cleanPath === "blog/archive" ? "Archive" : "Blog"} — Xuan Tung Hoang`;
-    } else if (cleanPath === "notes" || cleanPath.startsWith("notes/")) {
-      document.title = "Notes — Xuan Tung Hoang";
-    } else if (cleanPath === "docs" || cleanPath.startsWith("docs/")) {
-      document.title = "Docs — Xuan Tung Hoang";
+    } else if (cleanPath === "writing" || cleanPath.startsWith("writing/")) {
+      document.title = `${cleanPath === "writing/archive" ? "Writing Index" : "Writing"} — Xuan Tung Hoang`;
+    } else if (cleanPath === "news" || cleanPath.startsWith("news/")) {
+      document.title = "News — Xuan Tung Hoang";
+    } else if (cleanPath === "documents" || cleanPath.startsWith("documents/")) {
+      document.title = "Documents — Xuan Tung Hoang";
+    } else if (cleanPath === "about") {
+      document.title = "About — Xuan Tung Hoang";
     } else {
-      document.title = "Xuan Tung Hoang";
+      document.title = "Xuan Tung Hoang — Research Repository";
     }
   }, [currentPath]);
 
   // Navigate helper
   const navigate = (path: string, options?: { replace?: boolean }) => {
-    const redirectedPath = redirectAboutPath(path);
-    if (redirectedPath === currentPath) return;
-    const samePage = redirectedPath.split(/[?#]/)[0] === currentPath.split(/[?#]/)[0];
-    if (options?.replace || redirectedPath !== path) window.history.replaceState({}, "", redirectedPath);
-    else window.history.pushState({}, "", redirectedPath);
-    setCurrentPath(redirectedPath);
+    path = normalizePath(path);
+    if (path === currentPath) return;
+    const samePage = path.split(/[?#]/)[0] === currentPath.split(/[?#]/)[0];
+    if (options?.replace) window.history.replaceState({}, "", path);
+    else window.history.pushState({}, "", path);
+    setCurrentPath(path);
     if (!samePage) window.scrollTo(0, 0);
   };
 
@@ -115,43 +119,47 @@ export default function App() {
   // Derived state: Active Tab
   const activeTab = useMemo(() => {
     const cleanPath = currentPath.split(/[?#]/)[0].replace(/^\/+|\/+$/g, "");
-    if (cleanPath.startsWith("post/") || cleanPath === "blog" || cleanPath.startsWith("blog/")) {
+    if (cleanPath === "") return "index";
+    if (cleanPath === "about") return "about";
+    if (cleanPath.startsWith("post/") || cleanPath === "writing" || cleanPath.startsWith("writing/")) {
       return "blog";
     }
-    if (cleanPath.startsWith("notes") || cleanPath.startsWith("notes/")) {
+    if (cleanPath === "news" || cleanPath.startsWith("news/")) {
       return "notes";
     }
-    if (cleanPath.startsWith("docs") || cleanPath.startsWith("docs/")) {
+    if (cleanPath === "documents" || cleanPath.startsWith("documents/")) {
       return "docs";
     }
-    return "home";
+    return "index";
   }, [currentPath]);
 
-  // Check if current route is a bookdown reader view
+  // Check if current route is a Quarto / Bookdown reader view
   const isBookdownReader = useMemo(() => {
     const cleanPath = currentPath.split(/[?#]/)[0].replace(/^\/+|\/+$/g, "");
     const parts = cleanPath.split("/");
-    return parts[0] === "docs" && parts.length >= 2;
+    return parts[0] === "documents" && parts.length >= 2;
   }, [currentPath]);
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-brand-bg text-brand-on-surface antialiased selection:bg-brand-accent selection:text-brand-accent-ink">
+    <div className="relative min-h-screen flex flex-col justify-between text-brand-on-surface antialiased selection:bg-brand-accent selection:text-brand-accent-ink">
+      {/* PANSPERMIA STAR-ATLAS BACKDROP */}
+      <PanspermiaBackdrop subtle={isBookdownReader} />
       {/* TOAST SYSTEM NOTIFICATION */}
       <AnimatePresence>
         {toastMessage && (
           <motion.div
-            initial={{ opacity: 0, y: -20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="fixed top-20 left-1/2 -translate-x-1/2 z-[100] bg-brand-primary text-brand-surface-lowest font-mono text-[11px] font-bold px-4 py-2 rounded-full shadow-lg border border-brand-surface-highest tracking-wider uppercase select-none pointer-events-auto"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="fixed top-16 left-1/2 -translate-x-1/2 z-[100] bg-brand-primary text-brand-surface-lowest font-mono text-[10.5px] px-3.5 py-1.5 rounded shadow-md tracking-wider uppercase select-none pointer-events-auto"
           >
             {toastMessage}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* FLOATING ACRYLIC NAVBAR */}
+      {/* EDITORIAL MASTHEAD */}
       {!isBookdownReader && (
         <Navbar
           activeTab={activeTab}
@@ -166,13 +174,24 @@ export default function App() {
       )}
 
       {/* PRIMARY VIEWER PORTAL */}
-      <main className="flex-1 pt-16">
-        {activeTab === "home" && (
+      <main className="relative z-10 flex-1">
+        {activeTab === "index" && (
           <motion.div
-            key="home-tab"
+            key="index-tab"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
+          >
+            <IndexView navigate={navigate} />
+          </motion.div>
+        )}
+
+        {activeTab === "about" && (
+          <motion.div
+            key="about-tab"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
           >
             <HomeView onContactClick={() => setContactOpen(true)} />
           </motion.div>
@@ -183,13 +202,13 @@ export default function App() {
             key="blog-tab"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
           >
             <BlogView
               currentPath={currentPath}
               navigate={navigate}
               onContactClick={() => setContactOpen(true)}
-              onLinkHighlight={() => triggerToast("NAVIGATING OUTSIDE SANDBOX")}
+              onLinkHighlight={() => triggerToast("Opening external link")}
             />
           </motion.div>
         )}
@@ -199,7 +218,7 @@ export default function App() {
             key="docs-tab"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
           >
             <BookdownView
               currentPath={currentPath}
@@ -217,26 +236,20 @@ export default function App() {
             key="notes-tab"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
           >
             <NotesView />
           </motion.div>
         )}
-
       </main>
 
-      {/* FOOTER Wordmark & Profiles links */}
-      {!isBookdownReader && (
-        <Footer onLinkHighlight={() => triggerToast("OPENING ACCAL REPO LINK")} />
-      )}
+      {/* ACADEMIC COLOPHON FOOTER */}
+      {!isBookdownReader && <Footer />}
 
-      {/* COLLABORATIVE CONTACT DIALOGUE FORM */}
-      <ContactModal
-        isOpen={contactOpen}
-        onClose={() => setContactOpen(false)}
-      />
+      {/* CONTACT MODAL */}
+      <ContactModal isOpen={contactOpen} onClose={() => setContactOpen(false)} />
 
-      {/* GLOBAL SEARCH MODAL (ISOLATED & HIGH PERFORMANCE) */}
+      {/* GLOBAL SEARCH MODAL */}
       <SearchModal
         isOpen={searchOpen}
         onClose={() => setSearchOpen(false)}

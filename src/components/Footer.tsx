@@ -3,55 +3,47 @@
  * SPDX-License-Identifier: MIT
  */
 
-import React from "react";
-
 interface FooterProps {
   onLinkHighlight?: () => void;
 }
 
 export default function Footer({ onLinkHighlight }: FooterProps) {
   return (
-    <footer className="w-full bg-brand-surface-highest/60 border-t border-brand-surface-highest">
-      <div className="max-w-container-max mx-auto px-4 md:px-6 py-10 flex flex-col md:flex-row justify-between items-center gap-6">
-        {/* Left Side: Serif Wordmark */}
-        <div className="font-sans font-medium text-[13px] tracking-wide text-brand-primary">
-          Tung Hoang
-        </div>
+    <footer className="relative z-10 w-full bg-brand-bg/45 backdrop-blur-[2px] border-t border-brand-surface-highest/80 mt-12">
+      <div className="editorial-shell py-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div className="font-sans text-[12.5px] tracking-wide text-brand-secondary">© 2026 TUNG HOANG</div>
 
-        {/* Center: Social links with consistent layout spacing */}
-        <div className="flex flex-wrap justify-center items-center gap-6">
-          <a
-            href="https://orcid.org"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={onLinkHighlight}
-            className="font-sans text-[11px] font-bold tracking-wider text-brand-on-surface-variant hover:text-brand-primary uppercase underline-offset-4 hover:underline transition-all duration-200"
-          >
-            ORCID
+        <div className="flex flex-wrap items-center gap-5 font-sans text-[12px] text-brand-secondary">
+          <a href="mailto:hxtunq@gmail.com" className="hover:text-brand-primary underline-offset-4 hover:underline transition-colors">
+            Email
           </a>
           <a
             href="https://github.com/hxtunq"
             target="_blank"
             rel="noopener noreferrer"
             onClick={onLinkHighlight}
-            className="font-sans text-[11px] font-bold tracking-wider text-brand-on-surface-variant hover:text-brand-primary uppercase underline-offset-4 hover:underline transition-all duration-200"
+            className="hover:text-brand-primary underline-offset-4 hover:underline transition-colors"
           >
             GitHub
+          </a>
+          <a
+            href="https://orcid.org"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onLinkHighlight}
+            className="hover:text-brand-primary underline-offset-4 hover:underline transition-colors"
+          >
+            ORCID
           </a>
           <a
             href="https://www.linkedin.com/in/hxtung/"
             target="_blank"
             rel="noopener noreferrer"
             onClick={onLinkHighlight}
-            className="font-sans text-[11px] font-bold tracking-wider text-brand-on-surface-variant hover:text-brand-primary uppercase underline-offset-4 hover:underline transition-all duration-200"
+            className="hover:text-brand-primary underline-offset-4 hover:underline transition-colors"
           >
             LinkedIn
           </a>
-        </div>
-
-        {/* Right Side: Copyright */}
-        <div className="font-sans text-[11px] font-medium text-brand-on-surface-variant tracking-wider uppercase text-center md:text-right">
-          © 2026 Xuan Tung Hoang
         </div>
       </div>
     </footer>

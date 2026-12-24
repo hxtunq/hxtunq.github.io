@@ -105,8 +105,18 @@ for (const [path, raw] of Object.entries(markdownModules)) {
   posts.push(post);
 }
 
-// Sort by date descending (newest first)
+function extractNoteNumber(id: string): number | null {
+  const match = id.match(/(\d+)$/);
+  return match ? parseInt(match[1], 10) : null;
+}
+
+// Sort by note number descending (higher note number first), fallback to createdAt descending
 posts.sort((a, b) => {
+  const numA = extractNoteNumber(a.id);
+  const numB = extractNoteNumber(b.id);
+  if (numA !== null && numB !== null && numA !== numB) {
+    return numB - numA;
+  }
   return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
 });
 
