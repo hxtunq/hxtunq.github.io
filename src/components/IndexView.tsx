@@ -70,8 +70,8 @@ export default function IndexView({ navigate }: IndexViewProps) {
         {/* Masthead / Abstract */}
         <header className="max-w-[700px] pb-10 md:pb-12">
           <h1 className="font-serif text-[26px] sm:text-[32px] leading-[1.24] font-normal text-brand-primary tracking-tight">
-            Study compendia, technical analyses, and annotated literature in{" "}
-            <span className="italic text-brand-accent">bioinformatics &amp; microbial genomics</span>.
+            Document archives, technical analyses, and literature reading logs in{" "}
+            <span className="italic text-brand-accent">bioinformatics &amp; microbiology</span>.
           </h1>
         </header>
 

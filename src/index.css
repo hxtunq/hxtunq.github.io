@@ -520,6 +520,20 @@ pre, code {
   );
 }
 
+/* On mobile screens there are no side margins for the orrery, so replace the
+   edge-bright radial mask with a uniform, quiet dim layer for crisp reading. */
+@media (max-width: 767px) {
+  .turing-center-mask {
+    -webkit-mask-image: none;
+    mask-image: none;
+    opacity: 0.46;
+  }
+
+  .turing-wash-layer {
+    opacity: 0.78;
+  }
+}
+
 .turing-field-drift {
   animation: turing-slow-drift 78s ease-in-out infinite alternate;
   will-change: transform;

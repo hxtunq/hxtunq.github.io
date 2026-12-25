@@ -486,12 +486,12 @@ export default function PanspermiaBackdrop({ subtle = false }: { subtle?: boolea
 
       const portrait = W / H < 0.9;
       S = portrait ? { x: -0.12 * W, y: -0.08 * H } : { x: -0.1 * W, y: -0.16 * H };
-      scale = portrait ? 0.8 : clamp(W / 1440, 0.78, 1.15);
+      scale = portrait ? 0.72 : clamp(W / 1440, 0.78, 1.15);
       alphaScale = W >= 768 ? clamp(0.5 + (W - 980) / 800, 0.5, 1) : 0.55;
 
       // Worlds sit in the side margins; each orbit passes through its world.
       const anchors: [number, number][] = portrait
-        ? [[0.13, 0.2], [0.86, 0.36], [0.14, 0.7], [0.84, 0.9]]
+        ? [[0.12, 0.16], [0.88, 0.34], [0.12, 0.72], [0.88, 0.9]]
         : [[0.085, 0.34], [0.14, 0.72], [0.895, 0.4], [0.9, 0.84]];
       const kinds: Kind[] = ["earth", "mars", "jupiter", "saturn"];
       const sizes = [9, 7.0, 19, 13.5];
@@ -527,22 +527,24 @@ export default function PanspermiaBackdrop({ subtle = false }: { subtle?: boolea
       beltOut = rMars + 0.62 * (rJup - rMars);
       beltArc = visibleArc((beltIn + beltOut) / 2);
 
-      // Faint contour rings between the major orbits
+      // Faint contour rings between the major orbits (desktop/tablet only to keep mobile clean)
       const majors = [...planets.map((p) => p.orbitR), beltIn, beltOut];
       const rFirst = planets[0].orbitR * 0.45;
       const rLast = planets[3].orbitR * 1.3;
       const step = (planets[3].orbitR - planets[0].orbitR) / 10;
       minorRings = [];
-      for (let r = rFirst; r <= rLast; r += step) {
-        if (majors.every((m) => Math.abs(m - r) > 22)) minorRings.push(r);
+      if (W >= 768) {
+        for (let r = rFirst; r <= rLast; r += step) {
+          if (majors.every((m) => Math.abs(m - r) > 22)) minorRings.push(r);
+        }
       }
 
-      // Dust populations, densest for zodiacal grains
+      // Dust populations, densest for zodiacal grains (lighter on mobile so text stays crisp)
       const area = W * H;
-      const zodiacal = Math.round(area / (W >= 900 ? 3000 : 5500));
+      const zodiacal = Math.round(area / (W >= 900 ? 3000 : W >= 768 ? 5500 : 9000));
       const beta = Math.round(zodiacal * 0.1);
       const interstellar = Math.round(zodiacal * 0.08);
-      const belt = beltArc[1] - beltArc[0] > 0.01 ? (W >= 900 ? 110 : 45) : 0;
+      const belt = beltArc[1] - beltArc[0] > 0.01 ? (W >= 900 ? 110 : W >= 768 ? 45 : 22) : 0;
       const plan: [DustKind, number][] = [
         ["zodiacal", zodiacal],
         ["beta", beta],
