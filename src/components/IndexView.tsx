@@ -112,9 +112,11 @@ export default function IndexView({ navigate }: IndexViewProps) {
                       <span className="font-mono text-[10.5px] text-brand-secondary shrink-0">{book.language}</span>
                     )}
                   </div>
-                  <p className="font-sans text-[13.5px] leading-relaxed text-brand-on-surface-variant mb-2">
-                    {book.description}
-                  </p>
+                  {book.description && (
+                    <p className="font-sans text-[13.5px] leading-relaxed text-brand-on-surface-variant mb-2">
+                      {book.description}
+                    </p>
+                  )}
                   <div className="flex flex-wrap gap-2">
                     {book.tags?.slice(0, 4).map((t) => (
                       <span

@@ -330,7 +330,9 @@ export default function BookdownView({
           <h3 className="font-serif text-[19px] font-medium leading-snug text-brand-primary group-hover:text-brand-accent transition-colors">
             {book.title}
           </h3>
-          <p className="font-sans text-[13.5px] leading-relaxed text-brand-on-surface-variant">{book.description}</p>
+          {book.description && (
+            <p className="font-sans text-[13.5px] leading-relaxed text-brand-on-surface-variant">{book.description}</p>
+          )}
         </div>
         <div className="mt-auto pt-1 flex items-center justify-between gap-3">
           <div className="flex flex-wrap gap-x-2 gap-y-1">
